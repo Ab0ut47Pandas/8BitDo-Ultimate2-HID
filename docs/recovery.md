@@ -1,5 +1,9 @@
 # Restoration and recovery limits
 
+## Ultimate 2 Lab 0.3.0
+
+[Restore stock through the Firmware screen](install-restore.md) while the modified device still boots normally and you have its original backup. A successful restart test cannot guarantee recovery from an interrupted write. If programming fails, keep power and USB connected and preserve the log and pending marker. See the [hardware test](round-trip.md).
+
 ## Steam
 
 Save and close games and exit Steam fully before replacing its SDL library. The build tool keeps the supported original at `artifacts/steam/original/SDL3.dll`. Verify its hash against [the recorded original](steam-reader.md).
@@ -36,7 +40,7 @@ Software entry to boot `2DC8:3208`, bounded reads and restart to normal USB `2DC
 
 On December 23, 2026, the handheld was restored from the working startup patch to stock 1.10. The 96,872-byte program matched the original through both integrity words. Normal startup and the version query passed. Of the first 128 KiB, exactly 27 bytes changed, all inside the two target sectors. Both devices passed a second sector read after restart. See [program hashes and changed addresses](../evidence/restore.json).
 
-The generator supplies an unmodified raw stock application alongside the modified one. These files do not contain a complete controller backup, an OEM `.dat` wrapper or device-specific configuration. Original sector contents from the actual unit are still required for a bounded restore that preserves surrounding data. No controller flasher is supplied.
+The generator supplies an unmodified raw stock application alongside the modified one. These files do not contain a complete controller backup, an OEM `.dat` wrapper or device-specific configuration. Original sector contents from the actual unit are still required for a bounded restore that preserves surrounding data. The offline generator has no USB write function.
 
 The patch leaves the bootloader untouched, but hardware-button recovery and recovery from an application that cannot accept the software boot command were not established. An interrupted write or unexpected firmware behavior can leave the controller unusable. Successful readback and normal restart on one unit do not establish recovery for other revisions or failure modes.
 

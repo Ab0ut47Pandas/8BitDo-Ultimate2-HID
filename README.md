@@ -1,26 +1,31 @@
-# 8BitDo Ultimate 2 Wireless: native HID precision and startup mode
+# Ultimate 2 Lab 0.3.0
 
-Controller and receiver firmware patches, analysis and Windows/Steam measurements for the **8BitDo Ultimate 2 Wireless Controller for PC** and its included 2.4 GHz receiver.
+Windows x64 tester for the **8BitDo Ultimate 2 Wireless Controller for PC** and its included 2.4 GHz receiver.
 
-Precision tests: October 24, 2026. Startup-mode tests: October 29, 2026. Hardware coverage: one controller/receiver pair, controller firmware **1.10**, receiver firmware **1.06**.
+[Download 0.3.0 prerelease](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.3.0) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Build from source](lab/README.md) · [Hardware results](docs/round-trip.md)
 
-## Windows tester
+**You can try the comparison without a controller.** Extract the ZIP, open `Ultimate2Lab.exe` and select **Stock vs. patched**. Use **Replay a capture** to open `replays/receiver-hid.csv.gz` or **Record 40 s** to measure your own controller. These features leave firmware and Steam alone.
 
-[Download Ultimate 2 Lab v0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Test guide](lab/START%20HERE.txt) · [Build and verification](lab/README.md)
+> **Firmware writes can brick the controller or receiver.** I tested one pair. The app requires the exact 128 KiB images from that pair, so even a device with the same version can be refused. Restore worked on both devices while they still booted. Recovery after losing power or USB during a write is untested. Read the [install and restore guide](docs/install-restore.md) first.
 
-**Firmware** checks the handheld and receiver separately. It recognizes the tested stock and modified programs, reads the first 128 KiB twice, and saves a verified local backup. Keep those files private. This build cannot flash or restore hardware. See [firmware backups](docs/firmware-backups.md) for connection steps and limits.
+## What changed
 
-Select **Stock vs. patched** to compare the same movement through the receiver's original and added stick fields. You can use this view with no controller connected.
+| Device | Stock | Optional change |
+| --- | --- | --- |
+| Receiver 1.06 | Four 8-bit stick axes in wireless HID | Keeps those axes and adds four 16-bit fields with the finer values the receiver already has. |
+| Controller 1.10 | Home starts XInput. B + Home starts wireless HID. | Home starts wireless HID. B + Home starts XInput. |
 
-![One left-stick sweep with 5 standard values and 74 fine values across the same 100 reports](docs/stock-vs-patched.png)
+The two changes work independently. PL, PR, L4 and R4 already register separately in stock wireless HID. The controller change affects startup only.
 
-In this 99 ms excerpt, the left stick moved through five standard Y values. The receiver patch preserved 74 values over the same interval. Across the full minute we saw 256 standard values, 10,656 fine values and 6,469 values at the output of the modified Steam reader. Both stock and patched firmware delivered about 1,000 reports/s. These counts depend on the motion and time recorded. The separate handheld startup patch changes the shortcuts only.
+**Steam and games need a compatible reader to use the extra stick data.** The Steam measurements here used a separate experimental reader. Ultimate 2 Lab reads the extra data directly and leaves Steam unchanged.
 
-Extract the ZIP and run `Ultimate2Lab.exe` on Windows x64. It reads stock or modified input without changing firmware, drivers or Steam. Select **Record 40 s** to save a summary and a timestamped CSV. You can also replay the three wireless captures included in the ZIP.
+![Left stick Y over the same 100 reports, with 5 standard values and 74 fine values](docs/screenshots/01-stick-comparison.png)
 
-The live display separates HID report arrivals, stick changes and changes in the sensor bytes. That distinction showed up in a [wireless stall](docs/wireless-stall.md) where Windows received 14,285 reports in 14.28 seconds and the stick values changed only 13 times. The cause is unknown.
+Both graphs use the same 99 ms of movement. The bars below them cover the full minute. The receiver still delivered about 1,000 reports/s. Distinct values depend on movement and recording length. They tell us how much detail reached the PC, without measuring sensor accuracy or latency.
 
-The handheld and receiver were [restored to stock and verified](docs/recovery.md) on December 23, 2026. On stock wireless firmware, Home selects XInput and B + Home selects native HID from a full shutdown. The shortcut table below describes the optional modification.
+During a separate [40-second receiver test](docs/round-trip.md), the finer fields changed 2,572 times while all four standard axes stayed put. The app then restored the receiver to stock. I repeated the install, startup checks and restore on the controller. Both final backups matched their originals byte for byte across the lower 128 KiB.
+
+An earlier [wireless stall](docs/wireless-stall.md) remains unexplained. Windows kept receiving reports while the stick values barely changed. The dashboard shows report arrivals and stick changes separately for that reason.
 
 ## Result
 
@@ -38,7 +43,7 @@ The October test used the receiver patch and a matching Steam reader. The origin
 
 ## Optional HID startup patch
 
-A controller 1.10 patch swaps the wireless startup selection:
+The following shortcuts apply to a controller with the 1.10 startup patch.
 
 | Startup action | Result confirmed in Windows |
 | --- | --- |
@@ -47,13 +52,13 @@ A controller 1.10 patch swaps the wireless startup selection:
 
 The owner also tested dock/lift in both modes and reported that each retained its selected mode. Those dock transitions were not independently captured.
 
-The patch changes 21 code bytes and six integrity bytes across two controller application sectors. The version response remains 1.10. Startup selection does not require a bridge or a modified Steam reader; the fine-axis path above still requires the receiver and reader patches.
+The patch changes 21 code bytes and six integrity bytes across two controller application sectors. The version response remains 1.10. Startup selection does not require a bridge or a modified Steam reader. The fine-axis path above still requires the receiver and reader patches.
 
-[Startup patch, write verification and limits](docs/controller-startup.md). The generator below runs offline and accepts only the exact stock 1.10 file. No controller flasher, full firmware image or device backup is published.
+[Startup patch, write verification and limits](docs/controller-startup.md). The generator below runs offline and accepts only the exact stock 1.10 file. Only the Firmware screen can apply these changes to a supported device. Full images and device backups stay local.
 
 ## Measurements
 
-Distinct output codes observed during the stock two-minute recordings:
+These counts come from the two-minute stock recordings.
 
 | Connection | Windows LX / LY / RX / RY | Steam LX / LY / RX / RY |
 | --- | --- | --- |
@@ -61,9 +66,9 @@ Distinct output codes observed during the stock two-minute recordings:
 | Wired XInput | 15,618 / 15,081 / 17,792 / 18,303 | 9,602 / 9,348 / 11,231 / 11,629 |
 | Wireless native HID | 255 / 256 / 255 / 256 | 255 / 256 / 255 / 256 |
 
-The stock wireless HID capture averaged approximately 1,000 report arrivals per second. USB connection returned the controller to XInput; wired native HID was not established using the tested mode selection.
+The stock wireless HID capture averaged approximately 1,000 report arrivals per second. USB connection returned the controller to XInput. Wired native HID was not established using the tested mode selection.
 
-The 60-second paired capture with both patches installed produced:
+The 60-second capture used the modified receiver and Steam reader with stock controller firmware.
 
 | Axis | Legacy byte codes | Fine receiver codes | Steam output codes |
 | --- | ---: | ---: | ---: |
@@ -74,7 +79,7 @@ The 60-second paired capture with both patches installed produced:
 
 There were 59,969 physical reports, approximately 1,000.025 arrivals/sec, and no disconnects. Each of PL, PR, L4 and R4 was pressed twice and matched its separate diagnostic binding. No PC interpolation was added.
 
-A later Witcher 3 capture covered 52 minutes 40 seconds and 3,159,783 physical reports. Median host read interval was 0.9994 ms; the 99th percentile was 1.0895 ms. No malformed reports or fine/legacy axis mismatches were found. Three read gaps above 5 ms occurred within a 0.2-second period; the largest was 16.7893 ms. Their cause was not established. See [measurements](docs/measurements.md).
+A later Witcher 3 capture covered 52 minutes 40 seconds and 3,159,783 physical reports. Median host read interval was 0.9994 ms. The 99th percentile was 1.0895 ms. No malformed reports or fine/legacy axis mismatches were found. Three read gaps above 5 ms occurred within a 0.2-second period. The largest was 16.7893 ms. Their cause was not established. See [measurements](docs/measurements.md).
 
 Code counts depend on movement and sampling. They do not establish sensor accuracy or ADC bit depth. Report arrivals, changed stick states, Steam processing frequency and input latency are separate measurements. The receiver patch does not increase the report rate.
 
@@ -120,7 +125,7 @@ python tools/test_steam_reader.py candidate --directory artifacts/steam
 
 The generators refuse inputs with a different SHA-256. They write to a separate output directory. They do not flash hardware or replace Steam files. Full manufacturer firmware, controller/receiver backups and Steam DLLs are excluded from this repository. [Source URLs and hashes](docs/sources.md) identify the required inputs.
 
-The receiver output is a raw application payload for flash base `0x5000`. It is not an OEM `.dat` update package. No general-purpose receiver flasher is supplied; the tested sector procedure and its limits are documented.
+The receiver output is a raw application payload for flash base `0x5000`. It is not an OEM `.dat` update package. The Firmware screen accepts only the built-in change and matching original backup.
 
 The controller startup generator also writes raw application payloads, including an unmodified stock copy. Neither output is a complete device backup or an OEM update package. It does not write to the controller.
 
@@ -132,4 +137,4 @@ Steam updates can replace the patched reader. A different DLL hash requires a se
 
 Receiver firmware writing can leave the receiver unusable. Preserve the original contents before writing and review the recovery limits before attempting a hardware change.
 
-The controller startup patch was written and verified on one unit. A stock sector rewrite passed first. Recovery through the normal software command was tested; hardware-button recovery and recovery from an unusable application were not established. See [controller recovery limits](docs/recovery.md#controller).
+The controller startup patch was written and verified on one unit. A stock sector rewrite passed first. Recovery through the normal software command was tested. Hardware-button recovery and recovery from an unusable application were not established. See [controller recovery limits](docs/recovery.md#controller).

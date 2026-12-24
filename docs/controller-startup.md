@@ -98,4 +98,4 @@ python tools/patch_controller_startup.py --input inputs/ultimate2-wireless-contr
 
 The generator writes the modified raw application, an unmodified raw stock copy and a hash/change manifest. It refuses a different input hash and existing output filenames. It performs no device I/O. Neither raw output is an OEM update package or a complete flash backup.
 
-On December 23, 2026, the working patched controller was returned to stock 1.10. The program matched the backup after restart. Hardware-button recovery and recovery without normal USB access remain untested. No flasher is included. Do not copy another unit's configuration or full flash backup. See [recovery limits](recovery.md#controller).
+On December 23, 2026, the working patched controller was returned to stock 1.10. The program matched the backup after restart. Hardware-button recovery and recovery without normal USB access remain untested. [Ultimate 2 Lab 0.3.0](install-restore.md) supports installation and restoration on the tested images. Do not copy another unit's configuration or full flash backup. See [recovery limits](recovery.md#controller).

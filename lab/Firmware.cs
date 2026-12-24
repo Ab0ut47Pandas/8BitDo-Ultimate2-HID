@@ -173,7 +173,8 @@ namespace Ultimate2Lab
                 return data;
             }
         }
-        public static Backup Verify(string file)
+        public static Backup Verify(string file)=>Verify(file,out _);
+        public static Backup Verify(string file,out byte[] image)
         {
             using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read))
             {
@@ -188,7 +189,7 @@ namespace Ultimate2Lab
                             System.Globalization.DateTimeStyles.RoundtripKind,out var created) || created.Kind!=DateTimeKind.Utc)
                         throw new InvalidDataException("Unsupported backup manifest.");
                     var device=Target.Parse(fields[1]);
-                    byte[] image=Entry(zip,"lower.bin",Target.Length);
+                    image=Entry(zip,"lower.bin",Target.Length);
                     string state=device.Classify(image);
                     if(text!=Manifest(device,image,state,created)) throw new InvalidDataException("Backup failed verification.");
                     return new Backup(device,file,state,Target.Hash(image),created);

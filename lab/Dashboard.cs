@@ -63,6 +63,7 @@ namespace Ultimate2Lab
             });
             clock.Tick+=(s,e)=>TickView();
             FormClosing+=(s,e)=>{
+                if(updating) { e.Cancel=true; return; }
                 if(backupCancel!=null) { e.Cancel=true; closeAfterBackup=true; backupCancel.Cancel(); return; }
                 if(saving) { e.Cancel=true; return; }
                 if(recording!=null) { Finish("window closed",true); }
@@ -84,7 +85,7 @@ namespace Ultimate2Lab
         }
         void ControlsState()
         {
-            firmware.Enabled=recording==null && !saving && backupCancel==null;
+            firmware.Enabled=recording==null && !saving && backupCancel==null && !updating;
             compare.Enabled=recording==null && !firmwareView;
             sources.Enabled=recording==null && (device!=null || sources.Items.Count>1);
             replay.Text=demo?"Return to live input":"Replay a capture";

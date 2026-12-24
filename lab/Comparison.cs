@@ -182,7 +182,7 @@ namespace Ultimate2Lab
             Write(g,$"Stock and patched receivers both averaged about {Reference.StockRate:N0} reports/s. The extra values show finer stick movement.",26,541,856,24,14,TextColor);
             Write(g,"Steam required a modified reader in our test. The four extra buttons already work in stock wireless HID.",26,566,856,24,14,TextColor);
             Write(g,"The separate handheld patch swaps Home and B + Home at startup. It leaves stick precision unchanged.",26,591,856,24,14,TextColor);
-            Write(g,"One pair tested. Counts vary with movement and do not measure accuracy or latency. No firmware is written.",26,615,856,22,13,Muted);
+            Write(g,"One pair tested. Counts vary with movement and do not measure accuracy or latency. This view is read-only.",26,615,856,22,13,Muted);
         }
     }
 }

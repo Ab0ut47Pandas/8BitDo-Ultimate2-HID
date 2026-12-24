@@ -79,7 +79,7 @@ namespace Ultimate2Lab
             Stop();
         }
         protected override bool ShowWithoutActivation => preview;
-        public void Preview(string file, List<Frame> frames, bool guided)
+        public void Preview(string file, List<Frame> frames, bool guided, string replayName="stall.csv.gz")
         {
             preview=true;
             StartPosition=System.Windows.Forms.FormStartPosition.Manual;
@@ -93,7 +93,7 @@ namespace Ultimate2Lab
             if(guided) { recording=new Session(Now-8*Stopwatch.Frequency,device); demo=false; }
             else error="Replay complete. Totals are retained until you return to live input.";
             ControlsState();
-            if(!guided) { populating=true; sources.Items.Clear(); sources.Items.Add("REPLAY  /  stall.csv.gz"); sources.SelectedIndex=0; populating=false; }
+            if(!guided) { populating=true; sources.Items.Clear(); sources.Items.Add("REPLAY  /  "+replayName); sources.SelectedIndex=0; populating=false; }
             using(var b=new Bitmap(Width,Height))
             {
                 DrawToBitmap(b,new Rectangle(0,0,Width,Height));
@@ -146,6 +146,13 @@ namespace Ultimate2Lab
             damaged[12]^=1;
             var mismatch=Frame.FromHid(0,damaged);
             Check(mismatch.Suspect && !mismatch.Fine && mismatch.Axes[0]==damaged[2],"Fallback");
+            var trip=Read("round-trip/receiver-hid");
+            var trial=Count(trip);
+            Check(trial.N==40001 && trial.Fine==40001 && trial.Counts=="8181 / 8495 / 9252 / 9018" &&
+                trial.Stick==14556 && trial.Legacy==11984 && trial.Press.All(n=>n==1) &&
+                trial.MaxLT==255 && trial.MaxRT==255,"Receiver round trip");
+            using(var form=new Dashboard())
+                form.Preview(Path.Combine(output,"roundtrip.png"),trip,false,"receiver-hid.csv.gz");
             var stalled=Read("wireless-stall/stall");
             var c=Count(stalled);
             Check(c.N==14285 && c.Stick==13 && c.Legacy==10 && c.Sensor==0 && c.RawChanges==26,"Stall");

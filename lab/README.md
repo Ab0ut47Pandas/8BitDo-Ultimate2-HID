@@ -1,10 +1,10 @@
-# Ultimate 2 Lab
+# Ultimate 2 Lab 0.3.0
 
-[Download Windows x64 v0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) or see the [test guide](START%20HERE.txt).
+Read [the install and restore guide](../docs/install-restore.md) before opening the firmware screen. The separate 0.2.0 release remains read-only.
 
 ## Firmware
 
-Select **Firmware** or start `Ultimate2Lab.exe --firmware`. [Setup and file format](../docs/firmware-backups.md) cover both USB configurations, the 128 KiB backup and its limits. The app uses only the normal vendor version and bounded read requests. It cannot write firmware or enter boot mode.
+Select **Firmware** or start `Ultimate2Lab.exe --firmware`. This prerelease can enter update mode, write two application sectors and restore a verified original. The [0.2.0 backup format](../docs/firmware-backups.md) still applies.
 
 The build tests cover interface selection, request and response framing, unknown inputs, cancellation, invalid backups and navigation. For an additional offline test with your own four private 128 KiB readbacks, use `python lab/tests/check_backups.py --help`. This test compiles only the backup logic and an in-memory reader. It exercises successful identification, interrupted and mismatched reads, failed integrity checks, cancellation, repeated saves, and corruption of the saved image or manifest. No device or network access is needed.
 
@@ -12,7 +12,7 @@ The build tests cover interface selection, request and response framing, unknown
 
 Select **Stock vs. patched** or start `Ultimate2Lab.exe --compare`. Pick LX, LY, RX or RY. Hover over either plot to read both fields at the same report. Esc returns to the dashboard. A connected controller keeps reporting while the chart is open. The chart uses a recorded example. Your own count and rate appear below it. The comparison is available between recordings.
 
-![Matched reports from a left-stick sweep](../docs/stock-vs-patched.png)
+![Matched reports from a left-stick sweep](../docs/screenshots/01-stick-comparison.png)
 
 At build time [reference.py](reference.py) reads the [paired HID and Steam files](../evidence/direct-steam/) and the [stock capture](../evidence/wireless-hid/). It embeds four 100-report excerpts and full-run statistics in the executable. The plots use the same movement, timestamps and vertical scale within each pair. Each step holds one value until the next report. The standard byte is drawn at the center of its 256-unit bin. X is oriented like the dashboard. Hover labels retain the actual byte and signed fine values.
 
@@ -36,7 +36,18 @@ python lab/build.py --test-only
 python lab/build.py
 ```
 
-The first command compiles and runs the replay checks. The second also writes an allowlisted ZIP and SHA-256 file in `artifacts`. The executable is unsigned. The tests create off-screen previews and a simulated partial export under the build's test directory. They check the embedded samples against the raw captures and switch between the dashboard and comparison without opening a device.
+The default build runs the public replay, backup and UI tests without opening hardware. The second command also creates a Windows ZIP and a SHA-256 file under `artifacts`. The package uses an explicit list of files.
+
+The full offline maintenance suite also needs four local lower-image readbacks. To run it, use `python lab/build.py --test-only --readbacks PATH`. The directory must have exactly one subdirectory matching each pattern below, each containing a 131,072-byte `lower.bin`. These are the images before and after the original return to stock. They are deliberately excluded from the repository and ZIP.
+
+| Image | Folder pattern |
+| --- | --- |
+| Controller modified | `*-controller-before` |
+| Controller stock | `*-controller-after` |
+| Receiver modified | `*-receiver-before` |
+| Receiver stock | `*-receiver-after` |
+
+The maintenance suite compares serialized write plans, simulates flash operations and injects faults. See [test coverage](../docs/validation.md).
 
 ## Input and timing
 
@@ -48,7 +59,7 @@ The first command compiles and runs the replay checks. The second also writes an
 
 ## Test record
 
-The regression suite checks the original 119,982-report stock run, the 59,969-report receiver experiment and [three December traces](../docs/wireless-stall.md). It also checks mismatched fields, XInput labelling, empty time windows and the partial results ZIP. The replay clock uses captured timestamps. Windows may batch the display of samples.
+The regression suite checks the original 119,982-report stock run, the 59,969-report receiver experiment, the [40,001-report replay](../docs/round-trip.md) and [three December traces](../docs/wireless-stall.md). It also checks mismatched fields, XInput labelling, empty time windows and the partial results ZIP. The replay clock uses captured timestamps. Windows may batch the display of samples.
 
 After the [physical rollback](../docs/recovery.md), the app read wired XInput and then wireless HID on the same pair. An early stop saved 18,903 input reports. A separate completed 40-second HID run produced the following values.
 

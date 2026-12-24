@@ -41,9 +41,11 @@ namespace Ultimate2Lab
             confirmCable.Font=FontOf(15);
             confirmCable.CheckedChanged+=(s,e)=>{ UpdateFirmwareActions(); Invalidate(); };
             Controls.Add(confirmCable);
-            Setup(doBackup,"Check and back up",26,519,245,44,(s,e)=>StartBackup(),true);
-            Setup(checkFile,"Verify backup file",284,519,200,44,(s,e)=>CheckArchive());
-            Setup(backFolder,"Open backups",497,519,192,44,(s,e)=>{
+            Setup(doBackup,"Check and back up",26,519,197,44,(s,e)=>StartBackup(),true);
+            Setup(rehearse,"Test restart",235,519,154,44,(s,e)=>Review(true));
+            Setup(review,"Review change",401,519,177,44,(s,e)=>Review(false));
+            Setup(checkFile,"Verify file",590,519,120,44,(s,e)=>CheckArchive());
+            Setup(backFolder,"Open backups",722,519,160,44,(s,e)=>{
                 try
                 {
                     Directory.CreateDirectory(backupDirectory);
@@ -57,12 +59,13 @@ namespace Ultimate2Lab
         void FirmwareControls(bool visible)
         {
             pick[0].Visible=pick[1].Visible=doBackup.Visible=checkFile.Visible=
-                backFolder.Visible=confirmCable.Visible=visible;
+                backFolder.Visible=confirmCable.Visible=review.Visible=rehearse.Visible=visible;
         }
 
         public void ShowFirmware(bool show)
         {
-            if(backupCancel!=null || saving || recording!=null || firmwareView==show) return;
+            if(updating || backupCancel!=null || saving || recording!=null || firmwareView==show) return;
+            ClearPlan();
             firmwareView=show;
             if(show)
             {
@@ -95,6 +98,7 @@ namespace Ultimate2Lab
         }
         void SelectPart(int i)
         {
+            ClearPlan();
             selected=i; percent=0;
             selection++; nextScan=0; available=preview;
             connection=preview?"USB interface found":"Checking USB…";
@@ -111,7 +115,7 @@ namespace Ultimate2Lab
         }
         async void CheckConnection()
         {
-            if(checking || backupCancel!=null || preview || Now<nextScan) return;
+            if(checking || updating || backupCancel!=null || preview || Now<nextScan) return;
             int revision=selection;
             var part=parts[selected];
             checking=true;
@@ -121,10 +125,18 @@ namespace Ultimate2Lab
                     try { Source.FirmwarePath(part); return true; }
                     catch(Exception) { return false; }
                 });
-                if(!firmwareView || selection!=revision || backupCancel!=null || IsDisposed) return;
+                if(!firmwareView || updating || selection!=revision || backupCancel!=null || IsDisposed) return;
                 available=found;
                 connection=found?"USB interface found":"Waiting for USB";
-                if(!available) confirmCable.Checked=false;
+                if(!available)
+                {
+                    confirmCable.Checked=false;
+                    if(plan!=null)
+                    {
+                        ClearPlan(); percent=0;
+                        FirmwareMessage("Connection lost. Check the device and make a new backup.",true);
+                    }
+                }
                 UpdateFirmwareActions();
                 nextScan=Now+2*Stopwatch.Frequency;
                 Invalidate();
@@ -133,12 +145,21 @@ namespace Ultimate2Lab
         }
         void UpdateFirmwareActions()
         {
-            bool busy=backupCancel!=null;
+            bool busy=backupCancel!=null || updating;
             pick[0].Enabled=pick[1].Enabled=confirmCable.Enabled=firmware.Enabled=
                 checkFile.Enabled=backFolder.Enabled=!busy;
-            doBackup.Enabled=busy || (confirmCable.Checked && available);
-            doBackup.Text=busy?"Cancel read":"Check and back up";
+            doBackup.Enabled=!updating && (backupCancel!=null || (confirmCable.Checked && available));
+            doBackup.Text=backupCancel!=null?"Cancel read":"Check and back up";
             doBackup.BackColor=doBackup.Enabled?Mint:Muted;
+            bool ready=!busy && available && plan!=null && plan.Current.Device==parts[selected];
+            rehearse.Enabled=ready && !tested;
+            rehearse.Text=tested?"Restart verified":"Test restart";
+            review.Text=plan==null?"Review change":plan.Restore?"Review restore":"Review install";
+            review.Enabled=ready && tested;
+            review.BackColor=review.Enabled?Amber:Line;
+            review.ForeColor=review.Enabled?Ink:TextColor;
+            rehearse.BackColor=rehearse.Enabled?Mint:Line;
+            rehearse.ForeColor=rehearse.Enabled?Ink:TextColor;
         }
 
         void LoadLatest()
@@ -180,6 +201,7 @@ namespace Ultimate2Lab
 
         async void StartBackup()
         {
+            if(updating) return;
             if(backupCancel!=null)
             {
                 backupCancel.Cancel();
@@ -188,6 +210,7 @@ namespace Ultimate2Lab
                 return;
             }
             if(!firmwareView || !confirmCable.Checked || !available || preview) return;
+            ClearPlan(); selection++;
             var selectedDevice=parts[selected];
             var tokenSource=backupCancel=new CancellationTokenSource();
             var token=tokenSource.Token;
@@ -209,7 +232,14 @@ namespace Ultimate2Lab
                 });
                 percent=100;
                 LoadLatest();
-                FirmwareMessage($"{b.Device.Label} {b.Device.Firmware}  ·  {b.Kind}  ·  Known build. Two reads matched. Saved file verified.");
+                try
+                {
+                    if(File.Exists(Journal.Marker(Journal.Folder,b.Device)))
+                        throw new IOException("Unresolved write. Check the maintenance log.");
+                    plan=UpdatePlan.Open(b);
+                    FirmwareMessage($"{b.Device.Label} {b.Device.Firmware}  ·  {b.Kind}  ·  Backup verified. Test restart to unlock review.");
+                }
+                catch(Exception ex) { ClearPlan(); FirmwareMessage("Backup saved. "+ex.Message,true); }
             }
             catch(OperationCanceledException) { percent=0; FirmwareMessage("Read cancelled. No new backup saved."); }
             catch(Exception ex) { percent=0; FirmwareMessage("Stopped. "+ex.Message,true); }
@@ -225,9 +255,9 @@ namespace Ultimate2Lab
         void DrawFirmware(Graphics g)
         {
             Box(g,730,23,152,32,Card);
-            Write(g,"READ ONLY",730,23,152,32,14,Mint,true,true);
-            Write(g,"Firmware backups",26,64,410,32,22,TextColor,true);
-            Write(g,"Last saved files on this PC. Run a new check to identify the connected device.",26,94,856,23,15,Muted);
+            Write(g,updating?"IN PROGRESS":"PRERELEASE",730,23,152,32,14,Amber,true,true);
+            Write(g,"Firmware   /   Install and restore",26,64,610,32,22,TextColor,true);
+            Write(g,"Last saved backups on this PC. Check the connected device before each change.",26,94,856,23,15,Muted);
             for(int i=0;i<2;i++)
             {
                 int x=26+434*i;
@@ -246,7 +276,7 @@ namespace Ultimate2Lab
             }
             Box(g,26,296,856,114,Card);
             Write(g,"Prepare the "+parts[selected].Key,43,304,550,26,17,TextColor,true);
-            Write(g,backupCancel!=null?"Reading…":connection,627,304,237,26,15,available?Mint:Amber,true,true);
+            Write(g,updating?"Keep USB connected":backupCancel!=null?"Reading…":connection,627,304,237,26,15,updating || !available?Amber:Mint,true,true);
             Write(g,selected==0?"Close 8BitDo software. Wireless XInput has the same ID as USB. Use a direct cable.":
                 "Close 8BitDo software. Keep the controller powered off so the receiver stays in idle mode.",
                 43,332,816,24,15,Muted);
@@ -259,10 +289,12 @@ namespace Ultimate2Lab
             Write(g,line,26,421,856,30,16,fwWarning?Amber:TextColor,true);
             Box(g,26,462,856,7,Line);
             if(percent>0) Box(g,26,462,856*percent/100,7,Mint);
-            Write(g,"Two reads of 128 KiB   /   Program and boot checks   /   File verification",26,475,800,26,14,Muted);
+            Write(g,updating?"Keep the device connected and leave 8BitDo software closed until verification finishes.":
+                "1    Back up 128 KiB        /        2    Test restart without writing        /        3    Review and confirm",26,475,800,26,14,Muted);
             Write(g,percent+"%",826,475,56,26,14,Mint,true,true);
-            Write(g,"Keep backups private. They are saved separately from shareable input results.",26,580,856,23,15,TextColor);
-            Write(g,"The backup covers the first 128 KiB only. This version cannot install firmware or restore a device.",26,606,856,23,14,Muted);
+            Write(g,selected==0?"Controller patch    ·    Home starts wireless HID. B + Home starts XInput.":
+                "Receiver patch    ·    Adds fine stick data. Games need a compatible reader to use it.",26,580,856,23,15,TextColor);
+            Write(g,"Each change rewrites two sectors. A power loss can disable the device. Keep your backups private.",26,606,856,23,14,Amber);
         }
     }
 }

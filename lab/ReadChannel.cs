@@ -70,12 +70,12 @@ namespace Ultimate2Lab
         }
     }
 
-    // Normal application interface only. No arbitrary report input or update operations.
-    sealed class ReadChannel : IDeviceReader
+    // Normal and update modes share the same overlapped IO implementation.
+    sealed partial class ReadChannel : IDeviceReader
     {
         readonly Target target;
         readonly string path;
-        readonly SafeFileHandle handle;
+        SafeFileHandle handle;
         readonly Mutex mutex=new Mutex(false,@"Local\Ultimate2Lab_FirmwareReader");
         bool owns;
         public ReadChannel(Target d)
@@ -141,33 +141,40 @@ namespace Ultimate2Lab
             readonly SafeFileHandle handle;
             readonly ManualResetEvent ready=new ManualResetEvent(false);
             readonly IntPtr op=Marshal.AllocHGlobal(Marshal.SizeOf(typeof(NativeOverlapped)));
-            public readonly IntPtr Buffer=Marshal.AllocHGlobal(64);
+            public readonly IntPtr Buffer=Marshal.AllocHGlobal(65);
+            readonly int size;
             bool pending;
-            public Transfer(SafeFileHandle handle)
+            public Transfer(SafeFileHandle handle,int size=64)
             {
+                if(size!=64 && size!=65) throw new ArgumentOutOfRangeException();
+                this.size=size;
                 this.handle=handle;
                 Marshal.StructureToPtr(new NativeOverlapped{EventHandle=ready.SafeWaitHandle.DangerousGetHandle()},op,false);
             }
             public void Start(byte[] request)
             {
                 int n;
-                if(request!=null) Marshal.Copy(request,0,Buffer,64);
-                bool ok=request==null?ReadFile(handle,Buffer,64,out n,op):WriteFile(handle,Buffer,64,out n,op);
+                if(request!=null)
+                {
+                    if(request.Length!=size) throw new InvalidDataException("Report framing mismatch.");
+                    Marshal.Copy(request,0,Buffer,size);
+                }
+                bool ok=request==null?ReadFile(handle,Buffer,size,out n,op):WriteFile(handle,Buffer,size,out n,op);
                 if(!ok)
                 {
                     int code=Marshal.GetLastWin32Error();
                     if(code!=997) throw new Win32Exception(code);
                     pending=true;
                 }
-                else if(n!=64) throw new IOException("Incomplete report.");
+                else if(n!=size) throw new IOException("Incomplete report.");
             }
             public void Finish()
             {
                 if(!pending) return;
-                if(!ready.WaitOne(1500)) throw new TimeoutException("Device timed out. Check the connection.");
+                if(!ready.WaitOne(size==65?3500:2000)) throw new TimeoutException("Device timed out.");
                 if(!GetOverlappedResult(handle,op,out int n,false)) throw new Win32Exception(Marshal.GetLastWin32Error());
                 pending=false;
-                if(n!=64) throw new IOException("Incomplete report.");
+                if(n!=size) throw new IOException("Incomplete report.");
             }
             public void Dispose()
             {
@@ -177,15 +184,16 @@ namespace Ultimate2Lab
         }
         byte[] Exchange(byte[] request)
         {
-            using(var input=new Transfer(handle))
-            using(var output=new Transfer(handle))
+            int size=request.Length;
+            using(var input=new Transfer(handle,size))
+            using(var output=new Transfer(handle,size))
             {
                 input.Start(null);
                 output.Start(request);
                 output.Finish();
                 input.Finish();
-                var reply=new byte[64];
-                Marshal.Copy(input.Buffer,reply,0,64);
+                var reply=new byte[size];
+                Marshal.Copy(input.Buffer,reply,0,size);
                 return reply;
             }
         }

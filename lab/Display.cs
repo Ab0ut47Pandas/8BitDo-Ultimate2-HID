@@ -83,7 +83,7 @@ namespace Ultimate2Lab
             string state=demo?"REPLAY":recording!=null?"RECORDING":err!=""?"DISCONNECTED":stale?"NO NEW READS":active?"LIVE":"WAITING";
             Color accent=demo || stale || err!=""?Amber:Mint;
             Write(g,"Ultimate 2 Lab",26,14,238,45,30,TextColor,true);
-            Write(g,Program.Version,266,23,125,34,15,Muted);
+            Write(g,Program.Version,255,23,140,34,14,Muted);
             if(firmwareView) { DrawFirmware(g); return; }
             if(comparing)
             {
@@ -124,11 +124,11 @@ namespace Ultimate2Lab
                 Box(g,26,538,(int)(856*Math.Min(1,progress/Session.Length)),4,Mint);
             }
             Write(g,line,26,495,856,35,17,err!=""?Amber:TextColor,true);
-            string note=stale?"No new samples. Check the connection.":hid && ready && reads>50 && changes==0 && sensors==0?
+            string note=demo?"Replay rates cover the last second. Code counts cover the full replay so far.":stale?"No new samples. Check the connection.":hid && ready && reads>50 && changes==0 && sensors==0?
                 "No stick or sensor changes in the last second. Move both sticks to check for a stall.":
                 "Rates cover the last second. Code counts depend on movement. This view cannot measure game input.";
             Write(g,note,26,recording!=null?544:532,856,24,14,Muted);
-            Write(g,saved==""?"No firmware writes or uploads.":saved,392,572,492,27,14,saved==""?TextColor:Mint,true);
+            Write(g,saved==""?"Live measurements stay on this PC.":saved,392,572,492,27,14,saved==""?TextColor:Mint,true);
             Write(g,"Results are saved under Documents  /  Ultimate 2 Lab",392,596,492,23,14,Muted);
         }
     }
