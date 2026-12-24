@@ -2,7 +2,12 @@
 
 Windows x64 tester for the **8BitDo Ultimate 2 Wireless Controller for PC** and its included 2.4 GHz receiver.
 
-[Earlier release 0.3.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.3.0) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Build from source](lab/README.md) · [Hardware results](docs/round-trip.md)
+> [!WARNING]
+> **The optional Steam patch is experimental.** I tested installation and restore on copies of both supported files. The December reader (`11.36.18.21`) passed offline replay, but I haven’t tested it in a live game through Steam Input. Patching `SDL3.dll` invalidates Valve’s signature on that file. Steam may reject it or replace it during an update.
+>
+> **If you only want independent paddles, skip the patch.** Stock wireless HID already exposes PL, PR, L4 and R4. The extra stick detail requires a modified receiver and a compatible reader.
+
+[Download 0.4.0-beta.1 for Windows x64](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.4.0-beta.1) · [0.3.0 without the Steam patch](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.3.0) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Build from source](lab/README.md) · [Hardware results](docs/round-trip.md)
 
 **You can try the comparison without a controller.** Extract the ZIP, open `Ultimate2Lab.exe` and select **Stock vs. patched**. Use **Replay a capture** to open `replays/receiver-hid.csv.gz` or **Record 40 s** to measure your own controller. These features leave firmware and Steam alone.
 
@@ -19,11 +24,9 @@ The two changes work independently. PL, PR, L4 and R4 already register separatel
 
 ## Steam Input in 0.4.0-beta.1
 
-Choose **Steam** on the dashboard to check the client build, DLL version and reader status. This beta can install or restore the fine stick reader on two exact Windows x64 builds. The older 0.3.0 download has no Steam controls. [Build this beta](lab/README.md#build) or use its Windows ZIP.
+Choose **Steam** on the dashboard to check the client build, DLL version and reader status. This check is read-only. The app enables changes only for exact matches of two tested Windows x64 readers. Unknown files stay untouched.
 
-**Installing the patch invalidates Valve’s signature on SDL3.dll.** Steam may reject the file or replace it during an update. This beta has been tested on disposable copies. The December build still needs a live Steam Input test. See [Steam installation, rollback and test results](docs/steam-input.md).
-
-You only need a compatible reader for the additional stick data from a modified receiver. The four extra buttons work on stock wireless HID. The input tester and firmware tools leave Steam alone.
+Read the [Steam installation and restore guide](docs/steam-input.md) before changing anything. Exit Steam and all games first. A recognized patch can be reverted from the same screen.
 
 ## Stick data
 

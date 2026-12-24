@@ -6,7 +6,12 @@ Extract the entire ZIP and open Ultimate2Lab.exe. No installation, admin
 rights, Python or firmware change is needed to use the Windows tester.
 This is an unsigned community beta. The ZIP has a separate SHA-256 file.
 
-https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID
+https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.4.0-beta.1
+
+BETA NOTICE   The optional Steam patch was tested on copies of both
+supported files. Reader 11.36.18.21 passed offline replay. It still needs
+a live Steam Input test in a game. Patching SDL3.dll invalidates Valve's
+signature on that file. Steam may reject or replace it during an update.
 
 Start with Stock vs. patched or Replay a capture. Neither changes firmware.
 For your own measurements, skip to Run a test.
@@ -22,8 +27,7 @@ Choose Steam on the dashboard to see the Steam build and SDL3.dll status.
 Checking is read-only. Stock wireless HID already supports PL, PR, L4
 and R4. This patch only helps when a modified receiver supplies fine data.
 
-Changing SDL3.dll invalidates Valve's signature on that file. Steam can
-reject or replace it. Read docs/steam-input.md before making a change.
+Read docs/steam-input.md before making a change.
 Exit games and Steam completely. Choose Review patch or Review restore,
 read the warning and confirm. Reopen Steam only after verification.
 Unknown readers stay untouched. No Steam DLL is supplied in this ZIP.
