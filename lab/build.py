@@ -15,7 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--test-only', action='store_true', help='Skip the release ZIP')
 parser.add_argument('--readbacks', type=Path, help='Optional directory of local test images for simulations')
+parser.add_argument('--steam-check', nargs=3, type=Path, metavar=('CLIENT', 'OCTOBER', 'DECEMBER'),
+                    help='Test disposable copies using a Steam folder and two local replay fixture folders')
 args = parser.parse_args()
+if args.steam_check:
+    args.steam_check = [p.resolve() for p in args.steam_check]
 if args.readbacks:
     args.readbacks = args.readbacks.resolve()
 os.chdir(ROOT)
@@ -61,6 +65,20 @@ if args.readbacks:
         (tests / 'maintenance.txt').write_text(summary,encoding='utf-8')
         print(summary)
         result.check_returncode()
+if args.steam_check:
+    with tempfile.TemporaryDirectory() as tmp:
+        check = Path(tmp)/'CheckReader.exe'
+        subprocess.run(['dotnet', compiler, '/nologo', '/noconfig', '/nostdlib+', '/optimize+', '/warnaserror+',
+                        '/langversion:latest', '/codepage:65001', '/platform:x64', '/target:exe',
+                        '/define:STEAM_FIXTURE_TEST', '/main:Ultimate2Lab.SteamChecks', '/out:'+str(check),
+                        *['/reference:' + str(fw / (ref + '.dll')) for ref in refs.split()],
+                        'lab/Firmware.cs', 'lab/SteamReader.cs', 'lab/SteamBuilds.cs',
+                        'lab/tests/SteamChecks.cs'], check=True)
+        process = subprocess.run([check, *args.steam_check],timeout=90,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        report = process.stdout.decode(errors='replace').replace('\r','')
+        (tests/'steam.txt').write_text(report,encoding='utf-8')
+        print(report)
+        process.check_returncode()
 if args.test_only:
     sys.exit(0)
 files = {'Ultimate2Lab.exe': exe, 'START HERE.txt': Path('lab/START HERE.txt'),
@@ -71,7 +89,7 @@ files['replays/receiver-hid.csv.gz'] = Path('evidence/round-trip/receiver-hid.cs
 for script in ('patch_controller_startup', 'controller_startup_fragment', 'patch_receiver',
                'receiver_fragment', 'test_controller_startup'):
     files[f'offline/{script}.py'] = Path('tools') / (script + '.py')
-for f in ('docs/install-restore.md', 'docs/validation.md', 'docs/round-trip.md',
+for f in ('docs/install-restore.md', 'docs/validation.md', 'docs/round-trip.md', 'docs/steam-input.md',
           'docs/report-format.md', 'docs/wireless-stall.md', 'docs/sources.md', 'docs/steam-reader.md',
           'docs/controller-startup.md', 'patches/controller-startup.json', 'patches/steam-reader.json',
           'evidence/controller-startup/results.json',
@@ -79,7 +97,8 @@ for f in ('docs/install-restore.md', 'docs/validation.md', 'docs/round-trip.md',
           'evidence/firmware-sources.json', 'evidence/restore.json'):
     files[f] = Path(f)
 for filename in ('01-stick-comparison', '02-receiver-replay', '03-receiver-install',
-                 '04-controller-startup', '05-receiver-restore', '06-controller-restore'):
+                 '04-controller-startup', '05-receiver-restore', '06-controller-restore',
+                 '07-steam-reader', '08-steam-restore'):
     pic = f'docs/screenshots/{filename}.png'
     files[pic] = Path(pic)
 archive = out.parent / (NAME + '.zip')

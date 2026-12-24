@@ -1,4 +1,4 @@
-# Ultimate 2 Lab 0.3.0 · Install and restore
+# Ultimate 2 Lab · Firmware installation and restoration
 
 Windows x64 · .NET Framework 4.8 · Prerelease
 
@@ -13,7 +13,7 @@ For input measurements, stay on the dashboard. The [0.2.0 release](https://githu
 | Ultimate 2 Wireless for PC | 1.10 | Home starts wireless HID. B + Home starts XInput. | Home starts XInput. B + Home starts wireless HID. |
 | Included 2.4 GHz receiver | 1.06 | Adds four fine stick fields while retaining the standard HID axes. | Returns to the original HID report contents. |
 
-The changes are independent. The app does not modify Steam. Standard readers still see 8-bit axes. A compatible reader must use the extra receiver data. The receiver change does not raise the USB report rate. An earlier intermittent wireless stall remains unexplained.
+The changes are independent. These firmware operations leave Steam unchanged. [Steam Input](steam-input.md) has its own review and restore controls in 0.4.0-beta.1. Standard readers still see 8-bit axes. A compatible reader must use the extra receiver data. The receiver change does not raise the USB report rate. An earlier intermittent wireless stall remains unexplained.
 
 ## Before using Firmware
 

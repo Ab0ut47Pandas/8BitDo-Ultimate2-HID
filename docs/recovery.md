@@ -1,10 +1,14 @@
 # Restoration and recovery limits
 
-## Ultimate 2 Lab 0.3.0
+## Firmware
 
 [Restore stock through the Firmware screen](install-restore.md) while the modified device still boots normally and you have its original backup. A successful restart test cannot guarantee recovery from an interrupted write. If programming fails, keep power and USB connected and preserve the log and pending marker. See the [hardware test](round-trip.md).
 
 ## Steam
+
+In 0.4.0-beta.1, exit Steam and all games. Use **Steam → Review restore → Restore stock reader**. Lab reconstructs the exact original only for a recognized patch. It cannot replace an unknown or newer file. See [Steam Input](steam-input.md).
+
+### Earlier October command-line tool
 
 Save and close games and exit Steam fully before replacing its SDL library. The build tool keeps the supported original at `artifacts/steam/original/SDL3.dll`. Verify its hash against [the recorded original](steam-reader.md).
 

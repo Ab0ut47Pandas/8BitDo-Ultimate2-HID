@@ -1,4 +1,6 @@
-# Steam reader patch
+# Steam reader patch · October research tools
+
+For the Windows app and both supported readers, see [Steam Input in 0.4.0-beta.1](steam-input.md). The scripts below target the original October file only.
 
 The tested Windows x64 `SDL3.dll` reports version 3.5.0 and is 3,093,144 bytes. The SHA-256 is the build identifier used by the tools:
 
@@ -49,7 +51,7 @@ Save and close Steam games, then exit Steam fully. Keep `artifacts/steam/origina
 
 Use the actual Steam installation directory. Windows permissions may require an elevated shell. This installer is a portable adaptation of the local installation procedure. Installation/restoration on disposable file copies, refusal while Steam is running, and refusal to overwrite an unknown build passed in Windows PowerShell 5.1. The published command-line interface was not used to reinstall the live Steam library or tested on another PC.
 
-The receiver must already carry the tested extension. Start the controller in wireless native HID with the receiver connected and USB cable unplugged. On the tested unit, B + Home from fully off with the rear switch on 2.4G selected this mode. Verify `2DC8:6012` before attributing any measurement to it.
+The receiver must already carry the tested extension. Start the controller in wireless native HID with the receiver connected and USB cable unplugged. On stock firmware, use B + Home from fully off with the rear switch on 2.4G. If you applied the startup swap, use Home alone. Verify `2DC8:6012` before attributing any measurement to it.
 
 Steam recognizes the physical controller through its 8BitDo reader. No bridge or HidHide is required for the direct path. Game bindings remain per-game settings.
 

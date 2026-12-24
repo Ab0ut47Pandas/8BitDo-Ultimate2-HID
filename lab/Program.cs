@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly:System.Reflection.AssemblyTitle("Ultimate 2 Lab")]
-[assembly:System.Reflection.AssemblyVersion("0.3.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.4.0.1")]
 [assembly:System.Reflection.AssemblyInformationalVersion(Ultimate2Lab.Program.Version)]
 
 namespace Ultimate2Lab
@@ -48,18 +48,19 @@ namespace Ultimate2Lab
 
     static class Program
     {
-        public const string Version="0.3.0";
+        public const string Version="0.4.0-beta.1";
         [STAThread]
         static int Main(string[] args)
         {
             CultureInfo.DefaultThreadCurrentCulture=CultureInfo.InvariantCulture;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if(args.Length==0 || (args.Length==1 && (args[0]=="--compare" || args[0]=="--firmware")))
+            if(args.Length==0 || (args.Length==1 && (args[0]=="--compare" || args[0]=="--firmware" || args[0]=="--steam")))
             {
                 var dashboard=new Dashboard();
                 if(args.Length==1 && args[0]=="--compare") dashboard.ShowComparison(true);
                 if(args.Length==1 && args[0]=="--firmware") dashboard.ShowFirmware(true);
+                if(args.Length==1 && args[0]=="--steam") dashboard.Shown+=(s,e)=>dashboard.OpenSteam();
                 Application.Run(dashboard);
                 return 0;
             }

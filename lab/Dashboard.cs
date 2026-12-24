@@ -54,6 +54,7 @@ namespace Ultimate2Lab
             Controls.Add(sources);
             SetupComparison();
             SetupFirmware();
+            SetupSteam();
             Setup(refresh,"Refresh",486,78,108,34,(s,e)=>Scan());
             Setup(replay,"Replay a capture",608,78,274,34,(s,e)=>{ if(demo) Scan(); else Replay(); });
             Setup(capture,"Record 40 s",26,574,186,44,(s,e)=>{ if(recording==null) Begin(); else Finish("stopped early"); },true);
@@ -87,6 +88,8 @@ namespace Ultimate2Lab
         {
             firmware.Enabled=recording==null && !saving && backupCancel==null && !updating;
             compare.Enabled=recording==null && !firmwareView;
+            steamButton.Visible=!firmwareView;
+            steamButton.Enabled=firmware.Enabled && !firmwareView;
             sources.Enabled=recording==null && (device!=null || sources.Items.Count>1);
             replay.Text=demo?"Return to live input":"Replay a capture";
             refresh.Enabled=replay.Enabled=recording==null;

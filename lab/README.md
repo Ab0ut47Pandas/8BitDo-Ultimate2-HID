@@ -1,6 +1,10 @@
-# Ultimate 2 Lab 0.3.0
+# Ultimate 2 Lab 0.4.0-beta.1
 
 Read [the install and restore guide](../docs/install-restore.md) before opening the firmware screen. The separate 0.2.0 release remains read-only.
+
+## Steam
+
+Open **Steam** or start `Ultimate2Lab.exe --steam` for a read-only compatibility check. Installation and restoration are explicit operations with separate reviews. [Reader support and risks](../docs/steam-input.md).
 
 ## Firmware
 
@@ -37,6 +41,8 @@ python lab/build.py
 ```
 
 The default build runs the public replay, backup and UI tests without opening hardware. The second command also creates a Windows ZIP and a SHA-256 file under `artifacts`. The package uses an explicit list of files.
+
+To test the Steam file operations, run `python lab/build.py --test-only --steam-check CLIENT OCTOBER DECEMBER`. CLIENT is the Steam installation folder. OCTOBER and DECEMBER are local folders each containing `original/SDL3.dll` and `candidate/SDL3.dll` from the verified replays. The harness uses the client folder only for identification and copying steam.exe into its disposable fixture. The tests never start Steam or write to that installation. The test entry point is compiled separately. Normal builds use the embedded differences and require no Valve binaries.
 
 The full offline maintenance suite also needs four local lower-image readbacks. To run it, use `python lab/build.py --test-only --readbacks PATH`. The directory must have exactly one subdirectory matching each pattern below, each containing a 131,072-byte `lower.bin`. These are the images before and after the original return to stock. They are deliberately excluded from the repository and ZIP.
 

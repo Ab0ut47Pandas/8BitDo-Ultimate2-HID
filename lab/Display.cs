@@ -82,8 +82,8 @@ namespace Ultimate2Lab
             bool active=f!=null && !stale;
             string state=demo?"REPLAY":recording!=null?"RECORDING":err!=""?"DISCONNECTED":stale?"NO NEW READS":active?"LIVE":"WAITING";
             Color accent=demo || stale || err!=""?Amber:Mint;
-            Write(g,"Ultimate 2 Lab",26,14,238,45,30,TextColor,true);
-            Write(g,Program.Version,255,23,140,34,14,Muted);
+            Write(g,"Ultimate 2 Lab",26,14,198,45,26,TextColor,true);
+            Write(g,Program.Version,220,23,81,34,12,Muted);
             if(firmwareView) { DrawFirmware(g); return; }
             if(comparing)
             {

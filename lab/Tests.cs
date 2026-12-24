@@ -38,6 +38,8 @@ namespace Ultimate2Lab
             if(!comparing || capture.Visible || !axes.All(b=>b.Visible))
                 throw new Exception("Comparison not accessible without a controller");
             Render("compare");
+            if(!steamButton.Enabled || !steamButton.Visible) throw new Exception("Steam view missing");
+            using(var view=new SteamView(this)) view.TestViews(folder);
             device=new Source();
             demo=true;
             live.Add(fine[0]);
@@ -65,7 +67,7 @@ namespace Ultimate2Lab
             Render("compare-xinput");
             backupDirectory=Path.Combine(folder,"empty-"+Guid.NewGuid().ToString("N"));
             firmware.PerformClick();
-            if(!firmwareView || comparing || compare.Visible || doBackup.Enabled)
+            if(!firmwareView || comparing || compare.Visible || steamButton.Visible || doBackup.Enabled)
                 throw new Exception("Firmware view gating");
             confirmCable.Checked=true;
             Render("firmware");
@@ -74,7 +76,7 @@ namespace Ultimate2Lab
             if(selected!=1 || doBackup.Enabled) throw new Exception("Reconfirm changed target");
             Render("firmware-receiver");
             firmware.PerformClick();
-            if(firmwareView || !comparing || !compare.Visible || doBackup.Visible)
+            if(firmwareView || !comparing || !compare.Visible || !steamButton.Visible || doBackup.Visible)
                 throw new Exception("Firmware return navigation");
             Stop();
         }

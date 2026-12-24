@@ -1,8 +1,8 @@
-# Ultimate 2 Lab 0.3.0
+# Ultimate 2 Lab 0.4.0-beta.1
 
 Windows x64 tester for the **8BitDo Ultimate 2 Wireless Controller for PC** and its included 2.4 GHz receiver.
 
-[Download 0.3.0 prerelease](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.3.0) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Build from source](lab/README.md) · [Hardware results](docs/round-trip.md)
+[Earlier release 0.3.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.3.0) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Build from source](lab/README.md) · [Hardware results](docs/round-trip.md)
 
 **You can try the comparison without a controller.** Extract the ZIP, open `Ultimate2Lab.exe` and select **Stock vs. patched**. Use **Replay a capture** to open `replays/receiver-hid.csv.gz` or **Record 40 s** to measure your own controller. These features leave firmware and Steam alone.
 
@@ -17,7 +17,15 @@ Windows x64 tester for the **8BitDo Ultimate 2 Wireless Controller for PC** and 
 
 The two changes work independently. PL, PR, L4 and R4 already register separately in stock wireless HID. The controller change affects startup only.
 
-**Steam and games need a compatible reader to use the extra stick data.** The Steam measurements here used a separate experimental reader. Ultimate 2 Lab reads the extra data directly and leaves Steam unchanged.
+## Steam Input in 0.4.0-beta.1
+
+Choose **Steam** on the dashboard to check the client build, DLL version and reader status. This beta can install or restore the fine stick reader on two exact Windows x64 builds. The older 0.3.0 download has no Steam controls. [Build this beta](lab/README.md#build) or use its Windows ZIP.
+
+**Installing the patch invalidates Valve’s signature on SDL3.dll.** Steam may reject the file or replace it during an update. This beta has been tested on disposable copies. The December build still needs a live Steam Input test. See [Steam installation, rollback and test results](docs/steam-input.md).
+
+You only need a compatible reader for the additional stick data from a modified receiver. The four extra buttons work on stock wireless HID. The input tester and firmware tools leave Steam alone.
+
+## Stick data
 
 ![Left stick Y over the same 100 reports, with 5 standard values and 74 fine values](docs/screenshots/01-stick-comparison.png)
 
@@ -108,7 +116,7 @@ The firmware version strings are unchanged. Identify a patched build by its hash
 
 ## Build the patches
 
-Python 3.10 or later is required. Steam parser execution tests require 64-bit Windows and 64-bit Python. The receiver generator uses the Python standard library. The Steam generator requires the packages in `requirements.txt`.
+Python 3.10 or later is required. Steam parser execution tests require 64-bit Windows and 64-bit Python. The receiver generator uses the Python standard library. The original October Steam generator requires the packages in `requirements.txt`.
 
 ```powershell
 python -m pip install -r requirements.txt

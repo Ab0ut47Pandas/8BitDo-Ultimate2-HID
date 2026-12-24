@@ -29,7 +29,7 @@ namespace Ultimate2Lab
 
         void SetupFirmware()
         {
-            Setup(firmware,"Firmware",584,21,128,36,(s,e)=>ShowFirmware(!firmwareView));
+            Setup(firmware,"Firmware",484,21,110,36,(s,e)=>ShowFirmware(!firmwareView));
             firmware.ForeColor=Mint;
             for(int i=0;i<2;i++)
             {
@@ -80,7 +80,7 @@ namespace Ultimate2Lab
             }
             else
             {
-                firmware.SetBounds(U(584),U(21),U(128),U(36));
+                firmware.SetBounds(U(484),U(21),U(110),U(36));
                 firmware.Text="Firmware";
                 compare.Visible=true;
                 ShowComparison(previousComparison);
