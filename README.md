@@ -4,6 +4,16 @@ Controller and receiver firmware patches, analysis and Windows/Steam measurement
 
 Precision tests: October 24, 2026. Startup-mode tests: October 29, 2026. Hardware coverage: one controller/receiver pair, controller firmware **1.10**, receiver firmware **1.06**.
 
+## Windows tester
+
+[Download Ultimate 2 Lab v0.1.0-beta.1](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.1) · [Test guide](lab/START%20HERE.txt) · [Build and verification](lab/README.md)
+
+Extract the ZIP and run `Ultimate2Lab.exe` on Windows x64. It reads stock or modified input without changing firmware, drivers or Steam. Select **Record 40 s** to save a summary and a timestamped CSV. You can also replay the three wireless captures included in the ZIP.
+
+The live display separates HID report arrivals, stick changes and changes in the sensor bytes. That distinction showed up in a [wireless stall](docs/wireless-stall.md) where Windows received 14,285 reports in 14.28 seconds and the stick values changed only 13 times. The cause is unknown.
+
+The handheld and receiver were [restored to stock and verified](docs/recovery.md) on December 23, 2026. On stock wireless firmware, Home selects XInput and B + Home selects native HID from a full shutdown. The shortcut table below describes the optional modification.
+
 ## Result
 
 The stock receiver reduces four 16-bit source stick values to four 8-bit values when building its native HID report. The finer values reach the receiver in this mode; they are discarded during report construction.
@@ -16,7 +26,7 @@ The paired precision test confirmed fine stick values and four separately bound 
 controller 1.10 -> patched receiver 1.06 -> patched Steam reader -> Steam Input -> game
 ```
 
-Both patches are required for this direct path. The receiver patch alone leaves Steam using the original 8-bit fields. An unmodified Steam installation on another PC will also use those fields.
+The October test used the receiver patch and a matching Steam reader. The original reader tested then used only the 8-bit fields. Other Steam builds need separate verification. The tester reads the HID report directly and does not require any Steam changes.
 
 ## Optional HID startup patch
 
@@ -108,9 +118,9 @@ The controller startup generator also writes raw application payloads, including
 
 ## Compatibility limits
 
-Only the hardware and binary hashes recorded here were tested. The receiver sectors were physically written and read back on one device. Restoration of stock sectors was tested before installing the diagnostic; recovery from a failed modified application was not tested.
+Only the hardware and binary hashes recorded here were tested. Both working devices returned to their stock programs. Recovery from an interrupted write or an application that cannot enter the bootloader remains untested.
 
-Steam updates can replace its patched reader. The patch must be reviewed again for a different DLL hash. Rumble, motion controls, battery life and compatibility with other host software remain unverified. Existing game layouts were retained; the independent button test used a separate diagnostic layout.
+Steam updates can replace the patched reader. A different DLL hash requires a separate review. The player reported working rumble during the Witcher session. Rumble timing, motion controls and battery life were not measured. The independent button test used a separate diagnostic layout.
 
 Receiver firmware writing can leave the receiver unusable. Preserve the original contents before writing and review the recovery limits before attempting a hardware change.
 

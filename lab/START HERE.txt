@@ -1,0 +1,83 @@
+Ultimate 2 Lab   |   0.1.0-beta.1
+Windows 10/11 x64   |   .NET Framework 4.8
+8BitDo Ultimate 2 Wireless Controller for PC and its 2.4 GHz receiver
+
+Extract the entire ZIP and open Ultimate2Lab.exe. No installation, admin
+rights, Python or firmware change is needed to use the Windows tester.
+This is an unsigned community build. Source and checksums are on GitHub.
+
+https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.1
+
+Run a test
+----------
+
+1. Disconnect other controllers. For stock wireless HID, connect the receiver
+   and unplug the controller cable. Set the rear switch to 2.4G. From fully
+   off, hold B and press Home. The display should say Wireless HID, 2DC8:6012.
+   Stock Home alone normally starts XInput. The optional startup modification
+   reverses those shortcuts. USB used XInput on the tested unit.
+2. Move each stick and watch the two dots. In XInput, verify the selected slot.
+   Use Refresh if the device changes. Refresh also clears live counts.
+3. Click Record 40 s. Follow the prompts. The timer keeps running even when
+   input is stuck. Stop and save writes a partial run. A read failure also
+   saves what was collected.
+4. Click Open results. Each ZIP in Documents / Ultimate 2 Lab contains
+   summary.txt and samples.csv. Inspect both before sharing. Include the
+   connection, mode, any modifications and what the lights and controls did.
+   If testing a fault, collect a working comparison using the same mode.
+
+The CSV includes relative time, stick and trigger values, button states and
+the raw 34-byte controller reports in HID mode. These can contain motion and
+battery data. No device paths, serial numbers or Windows usernames are added.
+The app does not upload anything. Documents may sync through your own PC settings.
+
+Reading the display
+-------------------
+
+The three counters cover the last second. Windows read completions include
+scheduling and buffering. A high arrival rate can coexist with stale input.
+Stick changes counts samples where one or more axes changed. Sensor changes
+counts differences in bytes 15 through 26. Idle sticks should read zero
+changes. Move the sticks before drawing conclusions.
+
+Codes are distinct values seen per axis since connection, Refresh, recording
+start or a field-format change. They depend on movement. A 16-bit field can
+carry fewer than 65,536 different values. This test cannot determine sensor
+accuracy, true ADC resolution, physical latency or Steam's in-game output.
+
+Standard HID uses the four original byte axes. Fine HID means the additional
+words passed a consistency check against all four bytes. Inconsistent values
+fall back to the byte axes. The app does not query a firmware version or
+identify installed patches by version number. The 8BitDo firmware versions
+stayed the same in the two experiments.
+
+PL, PR, L4 and R4 show separate press counts in HID. XInput returns a cached
+state. Its USB arrival rate, sensor fields and independent extra controls
+are unavailable here. The number of stick changes is a lower bound. A slot
+can belong to another physical or virtual device.
+
+Replay without a controller
+---------------------------
+
+Choose Replay a capture and open stall.csv.gz, moving.csv.gz or idle.csv.gz
+in replays. Replay pauses live input and disables recording. Return to live
+input to rescan. See docs/wireless-stall.md for the exact counts and context.
+Replay accepts the supplied compressed HID format. Results ZIPs use a
+different format for analysis.
+
+Optional offline firmware research
+-----------------------------------
+
+The offline folder contains Python 3 scripts for researchers with their own
+matching stock files. See docs/sources.md and evidence/firmware-sources.json.
+From the extracted folder run these commands with the matching input paths.
+
+python offline/test_controller_startup.py
+python offline/patch_controller_startup.py --input controller-1.10.dat --output-dir controller-output
+python offline/patch_receiver.py --input receiver-1.06.dat --output-dir receiver-output
+
+These scripts generate raw application payloads locally. They reject unknown
+input hashes. Never feed the outputs to a firmware updater or rename them to
+.dat. No flasher, OEM firmware, device backup or Steam DLL is included.
+An interrupted hardware write may leave the device unusable. Restoring a
+working pair was tested once. Recovery from a failed write remains unproven.

@@ -16,7 +16,7 @@ Restoring the host reader makes it use the preserved 8-bit axes. It does not und
 
 The physical experiment saved repeated readbacks of the receiver and verified that its application region matched the official 1.06 payload. Original 4 KB sectors at `0xB000` and `0xE000` were retained. A stock erase/program/readback/restart cycle passed before the diagnostic was written.
 
-The same bounded sector plan was simulated in reverse against the diagnostic image. It recreated the original bytes offline. A diagnostic-to-stock rollback was not subsequently exercised on the physical device. Recovery from a damaged application that no longer accepts the normal software boot transition was not demonstrated.
+On December 23, 2026, the receiver was restored from the working diagnostic application to stock 1.06. The 40,448-byte application matched the original payload. Normal startup and the version query passed. The readback changed at 43 addresses, all inside the two target sectors. The [comparison](../evidence/restore.json) covers the first 128 KiB. An interrupted write or a failure that blocks software boot entry remains untested.
 
 Firmware 1.06 in the version response does not distinguish stock and modified applications. Compare readback hashes. The raw stock application payload hash is:
 
@@ -32,7 +32,9 @@ The official `.dat` file is an application package, not a complete receiver flas
 
 The October 29 startup experiment used controller firmware 1.10. Repeated reads saved `0..0x1FFFF` and `0x70000..0x7FFFF`; the installed program matched the exact stock input through both integrity words. The backup includes the full two sectors used by the startup patch, at `0x10000` and `0x1C000`.
 
-Software entry to boot `2DC8:3208`, bounded reads and restart to normal USB `2DC8:310B` were tested before writing. The original sectors were rewritten, verified and restarted before the modified sectors were installed. Physical candidate-to-stock rollback was not subsequently performed; the reverse plan restored the original bytes in the offline NOR model.
+Software entry to boot `2DC8:3208`, bounded reads and restart to normal USB `2DC8:310B` were tested before writing. The original sectors were rewritten, verified and restarted before the modified sectors were installed.
+
+On December 23, 2026, the handheld was restored from the working startup patch to stock 1.10. The 96,872-byte program matched the original through both integrity words. Normal startup and the version query passed. Of the first 128 KiB, exactly 27 bytes changed, all inside the two target sectors. Both devices passed a second sector read after restart. See [program hashes and changed addresses](../evidence/restore.json).
 
 The generator supplies an unmodified raw stock application alongside the modified one. These files do not contain a complete controller backup, an OEM `.dat` wrapper or device-specific configuration. Original sector contents from the actual unit are still required for a bounded restore that preserves surrounding data. No controller flasher is supplied.
 

@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+
+namespace Ultimate2Lab
+{
+    sealed partial class Dashboard
+    {
+        bool preview;
+        protected override bool ShowWithoutActivation => preview;
+        public void Preview(string file, List<Frame> frames, bool guided)
+        {
+            preview=true;
+            StartPosition=System.Windows.Forms.FormStartPosition.Manual;
+            Location=new Point(-25000,-25000);
+            Show();
+            device=new Source();
+            populating=true; sources.Items.Add(device); sources.SelectedIndex=0; populating=false;
+            start=Now-frames.Last().Time;
+            demo=true;
+            foreach(var f in frames) { f.Time+=start; live.Add(f); }
+            if(guided) { recording=new Session(Now-8*Stopwatch.Frequency,device); demo=false; }
+            else error="Replay complete. Totals are retained until you return to live input.";
+            ControlsState();
+            if(!guided) { populating=true; sources.Items.Clear(); sources.Items.Add("REPLAY  /  stall.csv.gz"); sources.SelectedIndex=0; populating=false; }
+            using(var b=new Bitmap(Width,Height))
+            {
+                DrawToBitmap(b,new Rectangle(0,0,Width,Height));
+                b.Save(file,System.Drawing.Imaging.ImageFormat.Png);
+            }
+            recording=null;
+            Stop();
+        }
+    }
+
+    static class Tests
+    {
+        static void Check(bool ok,string msg) { if(!ok) throw new Exception(msg); }
+        public static void Run(string dir,string output,StreamWriter log)
+        {
+            List<Frame> Read(string name) => TraceFile.Read(Path.Combine(dir,name+".csv.gz"),125000);
+            Stats Count(List<Frame> frames)
+            {
+                var s=new Stats();
+                foreach(var f in frames) s.Add(f);
+                log.WriteLine($"{s.N} samples | {s.Fine} fine | {s.Stick} changes | {s.Sensor} sensor | {s.Counts}");
+                Check(s.Invalid==0 && s.Switches==0,"Bad extension");
+                return s;
+            }
+            var a=Count(Read("wireless-hid/windows-hid"));
+            Check(a.N==119982 && a.Fine==0 && a.Stick==20244 && a.Counts=="255 / 256 / 255 / 256","Stock");
+            var b=Count(Read("direct-steam/windows-hid"));
+            Check(b.N==59969 && b.Fine==b.N && b.Press.All(n=>n==2) &&
+                b.Counts=="10658 / 10656 / 11506 / 11736","Fine");
+            var damaged=(byte[])b.Last.Raw.Clone();
+            damaged[12]^=1;
+            var mismatch=Frame.FromHid(0,damaged);
+            Check(mismatch.Suspect && !mismatch.Fine && mismatch.Axes[0]==damaged[2],"Fallback");
+            var stalled=Read("wireless-stall/stall");
+            var c=Count(stalled);
+            Check(c.N==14285 && c.Stick==13 && c.Legacy==10 && c.Sensor==0 && c.RawChanges==26,"Stall");
+            var moving=Read("wireless-stall/moving");
+            var d=Count(moving);
+            Check(d.N==21993 && d.Stick==7590 && d.Legacy==4472 && d.Sensor==2746,"Moving");
+            var e=Count(Read("wireless-stall/idle"));
+            Check(e.N==24991 && e.Stick==0 && e.Sensor==3238,"Idle");
+            var live=new Live();
+            foreach(var f in stalled) live.Add(f);
+            live.Trim(c.Last.Time);
+            Check(live.Reports>=998 && live.Reports<=1002,"One-second window");
+            live.Trim(c.Last.Time+Stopwatch.Frequency);
+            Check(live.Reports==0 && live.Sticks==0,"Stale");
+            var session=new Session(0,new Source());
+            session.Samples.AddRange(stalled);
+            string name=session.Save(output,"disconnected",c.Last.Time);
+            using(var zip=ZipFile.OpenRead(name))
+            using(var csv=new StreamReader(zip.GetEntry("samples.csv").Open()))
+            using(var summary=new StreamReader(zip.GetEntry("summary.txt").Open()))
+            {
+                Check(csv.ReadToEnd().Count(x=>x=='\n')==14286,"Sample count");
+                var s=summary.ReadToEnd();
+                Check(s.Contains("disconnected") && s.Contains("Stick changes  13 "),"Summary");
+            }
+            var x=new Session(0,new Source{Slot=0});
+            x.Samples.Add(new Frame{Time=0,Axes=new[]{-32768,0,32767,0}});
+            x.Samples.Add(new Frame{Time=100,Axes=new[]{0,0,32767,0}});
+            var txt=x.Describe("test",100);
+            Check(txt.Contains("USB report rate unavailable") && !txt.Contains("Arrivals/s") && txt.Contains("Stick changes  1 "),"XInput");
+            using(var form=new Dashboard()) form.Preview(Path.Combine(output,"live.png"),moving,true);
+            using(var form=new Dashboard()) form.Preview(Path.Combine(output,"stall.png"),stalled,false);
+        }
+    }
+}
