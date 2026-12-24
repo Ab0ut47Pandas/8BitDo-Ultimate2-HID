@@ -1,60 +1,67 @@
-Ultimate 2 Lab   |   0.4.0-beta.1
+Ultimate 2 Lab 0.4.0
 Windows 10/11 x64   |   .NET Framework 4.8
 8BitDo Ultimate 2 Wireless Controller for PC and its 2.4 GHz receiver
 
-Extract the entire ZIP and open Ultimate2Lab.exe. No installation, admin
-rights, Python or firmware change is needed to use the Windows tester.
-This is an unsigned community beta. The ZIP has a separate SHA-256 file.
+Extract the entire ZIP. Open Ultimate2Lab.exe and click Checklist.
+No installer, Python or administrator rights are needed to measure input.
+This is an unsigned community build. The release has a separate SHA-256 file.
+https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.4.0
 
-https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.4.0-beta.1
+The full checklist is also in docs/checklist.md. You can open it in Notepad.
+The boxes in Lab are personal notes. Close the checklist to use the controls.
+Marks clear when you exit Lab. Nothing in the checklist writes firmware.
 
-BETA NOTICE   The optional Steam patch was tested on copies of both
-supported files. Reader 11.36.18.21 passed offline replay. It still needs
-a live Steam Input test in a game. Patching SDL3.dll invalidates Valve's
-signature on that file. Steam may reject or replace it during an update.
+Choose what you need
+--------------------
 
-Start with Stock vs. patched or Replay a capture. Neither changes firmware.
-For your own measurements, skip to Run a test.
+* Measurements only. Skip to Run a test below.
+* Extra buttons only. Stock wireless HID has PL, PR, L4 and R4. With USB
+  unplugged, select 2.4G, hold B and press Home from fully off. Bind in Steam.
+* Home starts HID. Use the Controller page. B + Home will start XInput.
+* Finer stick input through Steam. Check Steam compatibility first, then use
+  Receiver and Steam. You can leave the controller startup buttons alone.
 
-WARNING   A firmware write can brick your device. One pair was tested.
-The receiver change needs a compatible reader for games. The controller
-change only swaps the two wireless startup shortcuts.
+A failed write can brick either device. I tested one pair. Firmware restore
+needs a working device and a matching original backup. Interrupted-write
+recovery is untested. Keep Windows awake and use stable power.
+The optional Steam patch invalidates Valve's signature on SDL3.dll. Steam
+may reject it or replace it in an update. The patch remains experimental.
 
-Steam Input (optional, experimental)
-------------------------------------
+Setup order
+-----------
 
-Choose Steam on the dashboard to see the Steam build and SDL3.dll status.
-Checking is read-only. Stock wireless HID already supports PL, PR, L4
-and R4. This patch only helps when a modified receiver supplies fine data.
+1. In Lab, click Steam to check compatibility if you want finer Steam input.
+   Stop if the reader is unsupported. Close 8BitDo software.
+2. For Controller 1.10, unplug the receiver and use a direct USB cable.
+   For Receiver 1.06, unplug the cable, power the controller off and connect
+   only the receiver. Complete steps 3 to 6 on one part before switching.
+3. Click Firmware. Select the part. Tick the setup box. Click Check and back
+   up. Wait for Backup verified. Open backups and copy the original stock
+   file to safe storage. Keep the original where it is. If the card already
+   shows the intended modification after this check, skip steps 4 to 6.
+4. Click Test restart and confirm Test restart. This checks the image three
+   times without writing firmware. Wait for Restart verified.
+5. Click Review install and verify the part and stock backup. Type the phrase
+   shown. Install patch starts the write. Leave USB connected until you see
+   Verified 128 KiB after restart. If a write fails, keep USB connected,
+   do not restart or retry, and preserve the error and maintenance log.
+6. Tick the setup box again. Run Check and back up again to refresh the card.
+   Look for Modified. Keep both backups. Do not install a second time.
+   When the second backup finishes, you can disconnect this part and
+   select the other one. Lab may briefly say Connection lost during the swap.
+7. For Steam, exit games, tray apps using Steam and Steam itself. In Lab
+   choose Steam, Check again and confirm Closed and Stock / Supported.
+   Choose Review patch, read the warning, tick the box and click Install
+   reader patch. Wait for verification. Reopen Steam and check the reader
+   still says Modified. Lab never reapplies the patch after updates.
+8. Test wireless HID below. Look for Fine HID 16-bit + 8-bit on a patched
+   receiver. Record 40 s checks the controller. Test bindings in your game
+   separately. The 60-second Steam diagnostic is a separate research tool.
 
-Read docs/steam-input.md before making a change.
-Exit games and Steam completely. Choose Review patch or Review restore,
-read the warning and confirm. Reopen Steam only after verification.
-Unknown readers stay untouched. No Steam DLL is supplied in this ZIP.
-
-Identify firmware and back it up
---------------------------------
-
-Close the 8BitDo software. Choose Firmware and select one device at a time.
-
-Controller 1.10    Unplug the receiver and connect the controller by USB.
-Receiver 1.06      Leave only the receiver plugged in. Power off the pad.
-
-Confirm the setup and click Check and back up. The app reads the first
-128 KiB twice, checks the program and boot hashes and automatically saves
-a verified file. The cards show saved files. Run a fresh check to identify
-the connected hardware. Unknown builds stop the check.
-
-Use Open backups to find your files. Keep them private and store another
-copy somewhere safe. Verify backup file works offline. A modified backup
-contains modified code. Keep any earlier stock backups.
-
-The backup covers the first 128 KiB only. Never load a .u2backup file
-into an updater. Read docs/install-restore.md before testing a restart
-or writing anything. A matching version alone does not qualify a device.
-Keep the original in the backup folder and an extra copy elsewhere.
-Restore needs that backup and a working device. Recovery after a failed
-write is untested. If a write fails, keep USB connected and save the log.
+Restore only to undo a change. See the Restore tab in Checklist.
+Keep .u2backup files private. They cover the lower 128 KiB only. Never
+feed them into an updater. Logs and backups are in %LOCALAPPDATA%\Ultimate 2 Lab.
+See docs/install-restore.md, docs/steam-input.md and docs/live-test.md.
 
 Compare stock and patched input
 -------------------------------

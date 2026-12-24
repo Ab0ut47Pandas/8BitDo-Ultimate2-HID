@@ -37,7 +37,7 @@ fw = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319'
 refs = 'mscorlib System System.Core System.Windows.Forms System.Drawing System.IO.Compression System.IO.Compression.FileSystem'
 subprocess.run(['dotnet', compiler, '/nologo', '/noconfig', '/nostdlib+', '/optimize+', '/debug-', '/warnaserror+',
                 '/langversion:latest', '/deterministic+', '/codepage:65001', '/platform:x64', '/target:winexe',
-                '/win32manifest:lab/app.manifest', '/out:' + str(exe),
+                '/win32manifest:lab/app.manifest', '/resource:docs/checklist.md,Ultimate2Lab.checklist.md', '/out:' + str(exe),
                 *['/reference:' + str(fw / (ref + '.dll')) for ref in refs.split()],
                 reference, *sorted(Path('lab').glob('*.cs'))], check=True)
 tests = out / 'test'
@@ -57,7 +57,7 @@ if args.readbacks:
         check = Path(tmp)/'CheckMaint.exe'
         subprocess.run(['dotnet', compiler, '/nologo', '/noconfig', '/nostdlib+', '/optimize+', '/warnaserror+',
                         '/langversion:latest', '/codepage:65001', '/platform:x64', '/target:exe',
-                        '/main:Ultimate2Lab.MaintenanceChecks', '/out:'+str(check), '/win32manifest:lab/app.manifest',
+                        '/main:Ultimate2Lab.MaintenanceChecks', '/out:'+str(check), '/win32manifest:lab/app.manifest', '/resource:docs/checklist.md,Ultimate2Lab.checklist.md',
                         *['/reference:' + str(fw / (ref + '.dll')) for ref in refs.split()],
                         reference, *sorted(Path('lab').glob('*.cs')), *sorted(checks.glob('*.cs'))], check=True)
         result = subprocess.run([check, tmp, tests, *paths.values()], timeout=120,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -89,7 +89,7 @@ files['replays/receiver-hid.csv.gz'] = Path('evidence/round-trip/receiver-hid.cs
 for script in ('patch_controller_startup', 'controller_startup_fragment', 'patch_receiver',
                'receiver_fragment', 'test_controller_startup'):
     files[f'offline/{script}.py'] = Path('tools') / (script + '.py')
-for f in ('docs/install-restore.md', 'docs/validation.md', 'docs/round-trip.md', 'docs/steam-input.md',
+for f in ('docs/checklist.md', 'docs/live-test.md', 'docs/install-restore.md', 'docs/validation.md', 'docs/round-trip.md', 'docs/steam-input.md',
           'docs/report-format.md', 'docs/wireless-stall.md', 'docs/sources.md', 'docs/steam-reader.md',
           'docs/controller-startup.md', 'patches/controller-startup.json', 'patches/steam-reader.json',
           'evidence/controller-startup/results.json',
@@ -98,7 +98,8 @@ for f in ('docs/install-restore.md', 'docs/validation.md', 'docs/round-trip.md',
     files[f] = Path(f)
 for filename in ('01-stick-comparison', '02-receiver-replay', '03-receiver-install',
                  '04-controller-startup', '05-receiver-restore', '06-controller-restore',
-                 '07-steam-reader', '08-steam-restore'):
+                 '07-steam-reader', '08-steam-restore', '09-checklist', '10-firmware',
+                 '11-restart-test', '12-steam-install'):
     pic = f'docs/screenshots/{filename}.png'
     files[pic] = Path(pic)
 archive = out.parent / (NAME + '.zip')
@@ -112,6 +113,8 @@ with zipfile.ZipFile(archive, 'w') as z:
         data = file.read_bytes()
         if file.suffix.lower() in {'.md', '.txt', '.json', '.py', ''}:
             data = data.replace(b'\r\n', b'\n')
+        if name == 'docs/live-test.md':
+            data = data.replace(b'../measurement/README.md', b'https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/blob/v'+VERSION.encode('ascii')+b'/measurement/README.md')
         if name == 'docs/wireless-stall.md':
             data = data.replace(b'../evidence/wireless-stall/', b'../replays/')
         z.writestr(item, data)

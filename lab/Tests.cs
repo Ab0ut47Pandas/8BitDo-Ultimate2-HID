@@ -34,8 +34,11 @@ namespace Ultimate2Lab
                     bitmap.Save(Path.Combine(folder,name+".png"),System.Drawing.Imaging.ImageFormat.Png);
                 }
             }
+            if(!guide.Visible || !guide.Enabled) throw new Exception("Checklist unavailable");
+            using(var checklist=new Checklist(this,0)) checklist.TestPages(folder);
+            if(notes.Count!=0 || guidePage!=5) throw new Exception("Unexpected checklist state");
             compare.PerformClick();
-            if(!comparing || capture.Visible || !axes.All(b=>b.Visible))
+            if(guide.Visible || !comparing || capture.Visible || !axes.All(b=>b.Visible))
                 throw new Exception("Comparison not accessible without a controller");
             Render("compare");
             if(!steamButton.Enabled || !steamButton.Visible) throw new Exception("Steam view missing");
@@ -67,7 +70,7 @@ namespace Ultimate2Lab
             Render("compare-xinput");
             backupDirectory=Path.Combine(folder,"empty-"+Guid.NewGuid().ToString("N"));
             firmware.PerformClick();
-            if(!firmwareView || comparing || compare.Visible || steamButton.Visible || doBackup.Enabled)
+            if(!firmwareView || !guide.Visible || !guide.Enabled || comparing || compare.Visible || steamButton.Visible || doBackup.Enabled)
                 throw new Exception("Firmware view gating");
             confirmCable.Checked=true;
             Render("firmware");

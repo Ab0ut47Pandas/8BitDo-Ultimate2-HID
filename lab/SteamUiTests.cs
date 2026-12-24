@@ -45,7 +45,7 @@ namespace Ultimate2Lab
                         Check(action.Enabled && action.Text==(patched?"Review restore":"Review patch"));
                         if(!patched) Capture("steam-ready");
                         action.PerformClick();
-                        Check(reviewing && !action.Enabled && !browse.Enabled && !rescan.Enabled && agree.Visible);
+                        Check(reviewing && !action.Enabled && !help.Enabled && !browse.Enabled && !rescan.Enabled && agree.Visible);
                         agree.Checked=true;
                         Check(action.Enabled && action.Text==(patched?"Restore stock reader":"Install reader patch"));
                         Capture(patched?"steam-restore":"steam-install");

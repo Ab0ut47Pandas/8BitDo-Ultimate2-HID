@@ -26,7 +26,7 @@ namespace Ultimate2Lab
             if(!review.Enabled || rehearse.Enabled) throw new Exception("Review gate.");
             updating=true; UpdateFirmwareActions();
             if(review.Enabled || doBackup.Enabled || rehearse.Enabled || firmware.Enabled || pick[0].Enabled ||
-                pick[1].Enabled || checkFile.Enabled || backFolder.Enabled || confirmCable.Enabled)
+                pick[1].Enabled || checkFile.Enabled || backFolder.Enabled || confirmCable.Enabled || guide.Enabled)
                 throw new Exception("Interaction during write.");
             updating=false; UpdateFirmwareActions();
             foreach(bool dry in new[]{false,true})
@@ -46,7 +46,7 @@ namespace Ultimate2Lab
                     using(var b=new Bitmap(dialog.Width,dialog.Height))
                     {
                         dialog.DrawToBitmap(b,new Rectangle(0,0,dialog.Width,dialog.Height));
-                        b.Save(Path.Combine(output,p.Current.Device.Key+"-"+(dry?"restart":p.Action)+".png"));
+                        b.Save(Path.Combine(output,p.Current.Device.Key+"-"+(dry?(p.Restore?"restart-restore":"restart"):p.Action)+".png"));
                     }
                     if(!dry)
                     {

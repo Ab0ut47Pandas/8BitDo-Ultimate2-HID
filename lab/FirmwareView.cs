@@ -72,6 +72,7 @@ namespace Ultimate2Lab
                 previousComparison=comparing;
                 if(comparing) ShowComparison(false);
                 sources.Visible=refresh.Visible=replay.Visible=capture.Visible=results.Visible=compare.Visible=false;
+                guide.SetBounds(U(302),U(21),U(165),U(36));
                 firmware.SetBounds(U(477),U(21),U(235),U(36));
                 firmware.Text=previousComparison?"Back to comparison":"Back to dashboard";
                 Stop();
@@ -148,6 +149,7 @@ namespace Ultimate2Lab
             bool busy=backupCancel!=null || updating;
             pick[0].Enabled=pick[1].Enabled=confirmCable.Enabled=firmware.Enabled=
                 checkFile.Enabled=backFolder.Enabled=!busy;
+            guide.Enabled=!busy;
             doBackup.Enabled=!updating && (backupCancel!=null || (confirmCable.Checked && available));
             doBackup.Text=backupCancel!=null?"Cancel read":"Check and back up";
             doBackup.BackColor=doBackup.Enabled?Mint:Muted;
@@ -237,7 +239,8 @@ namespace Ultimate2Lab
                     if(File.Exists(Journal.Marker(Journal.Folder,b.Device)))
                         throw new IOException("Unresolved write. Check the maintenance log.");
                     plan=UpdatePlan.Open(b);
-                    FirmwareMessage($"{b.Device.Label} {b.Device.Firmware}  ·  {b.Kind}  ·  Backup verified. Test restart to unlock review.");
+                    FirmwareMessage($"{b.Device.Label} {b.Device.Firmware}  ·  {b.Kind}  ·  Backup verified. "+
+                        (plan.Restore?"To restore, click Test restart.":"To install, click Test restart."));
                 }
                 catch(Exception ex) { ClearPlan(); FirmwareMessage("Backup saved. "+ex.Message,true); }
             }
@@ -255,7 +258,7 @@ namespace Ultimate2Lab
         void DrawFirmware(Graphics g)
         {
             Box(g,730,23,152,32,Card);
-            Write(g,updating?"IN PROGRESS":"PRERELEASE",730,23,152,32,14,Amber,true,true);
+            Write(g,updating?"IN PROGRESS":backupCancel!=null?"READING":fwWarning?"CHECK STATUS":tested?"REVIEW":plan!=null?"BACKED UP":"FIRMWARE",730,23,152,32,14,Amber,true,true);
             Write(g,"Firmware   /   Install and restore",26,64,610,32,22,TextColor,true);
             Write(g,"Last saved backups on this PC. Check the connected device before each change.",26,94,856,23,15,Muted);
             for(int i=0;i<2;i++)
@@ -290,7 +293,7 @@ namespace Ultimate2Lab
             Box(g,26,462,856,7,Line);
             if(percent>0) Box(g,26,462,856*percent/100,7,Mint);
             Write(g,updating?"Keep the device connected and leave 8BitDo software closed until verification finishes.":
-                "1    Back up 128 KiB        /        2    Test restart without writing        /        3    Review and confirm",26,475,800,26,14,Muted);
+                "1   Check and back up       2   Test restart       3   Review and confirm       4   Check and back up again",26,475,800,26,14,Muted);
             Write(g,percent+"%",826,475,56,26,14,Mint,true,true);
             Write(g,selected==0?"Controller patch    ·    Home starts wireless HID. B + Home starts XInput.":
                 "Receiver patch    ·    Adds fine stick data. Games need a compatible reader to use it.",26,580,856,23,15,TextColor);

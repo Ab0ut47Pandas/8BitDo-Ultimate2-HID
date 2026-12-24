@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly:System.Reflection.AssemblyTitle("Ultimate 2 Lab")]
-[assembly:System.Reflection.AssemblyVersion("0.4.0.1")]
+[assembly:System.Reflection.AssemblyVersion("0.4.0.2")]
 [assembly:System.Reflection.AssemblyInformationalVersion(Ultimate2Lab.Program.Version)]
 
 namespace Ultimate2Lab
@@ -48,7 +48,7 @@ namespace Ultimate2Lab
 
     static class Program
     {
-        public const string Version="0.4.0-beta.1";
+        public const string Version="0.4.0";
         [STAThread]
         static int Main(string[] args)
         {

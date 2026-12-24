@@ -63,6 +63,7 @@ namespace Ultimate2Lab
         {
             if(show && recording!=null) return;
             comparing=show;
+            guide.Visible=!show;
             cursor=-1;
             compare.Text=show?"Back to dashboard":"Stock vs. patched";
             sources.Visible=refresh.Visible=replay.Visible=capture.Visible=results.Visible=!show;

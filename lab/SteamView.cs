@@ -26,7 +26,7 @@ namespace Ultimate2Lab
         sealed partial class SteamView : Form
         {
             readonly Dashboard ui;
-            readonly Button browse=new Button(),rescan=new Button(),action=new Button(),back=new Button();
+            readonly Button help=new Button(),browse=new Button(),rescan=new Button(),action=new Button(),back=new Button();
             readonly CheckBox agree=new CheckBox();
             readonly Label notice=new Label(),location=new Label(),hint=new Label();
             readonly Timer poll=new Timer{Interval=2500};
@@ -71,6 +71,10 @@ namespace Ultimate2Lab
                 agree.CheckedChanged+=(s,e)=>ControlsState();
                 Place(agree,26,436,776,32);
                 Btn(back,"Close",26,487,144,(s,e)=>{if(reviewing) CancelReview(); else Close();});
+                Btn(help,"Checklist",180,487,135,(s,e)=>{
+                    if(busy || reviewing || demo) return;
+                    using(var window=new Checklist(ui,3)) window.ShowDialog(this);
+                });
                 Btn(action,"Review patch",530,487,272,(s,e)=>Proceed());
                 CancelButton=back;
                 back.DialogResult=DialogResult.None;
@@ -146,13 +150,13 @@ namespace Ultimate2Lab
                     running?"Exit Steam and all games before making changes. This window will check again automatically.":
                     reviewing?"Keep Steam closed until verification finishes. No automatic patching after updates.":
                     info.Patched?"Recognized patch. Lab can restore the exact original, even without a separate backup.":
-                    "Offline replay passed for this build. The patch invalidates Valve’s signature. You can restore here.";
+                    "Patching this file invalidates Valve’s signature. You can restore the original here.";
                 ControlsState();
             }
             void ControlsState()
             {
                 bool available=info?.Build!=null && !running && !busy;
-                browse.Enabled=rescan.Enabled=!busy && !reviewing;
+                help.Enabled=browse.Enabled=rescan.Enabled=!busy && !reviewing;
                 back.Enabled=!busy; back.Text=reviewing?"Cancel":"Close";
                 agree.Visible=reviewing; agree.Enabled=!busy;
                 action.Enabled=available && (!reviewing || agree.Checked);

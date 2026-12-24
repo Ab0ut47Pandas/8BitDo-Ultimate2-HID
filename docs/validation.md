@@ -1,4 +1,12 @@
-# Ultimate 2 Lab 0.3.0 test record
+# Ultimate 2 Lab test record
+
+## 0.4.0
+
+See the [combined controller, receiver and Steam test](live-test.md). The release adds a six-page checklist shared between the app, GitHub and the extracted ZIP. The UI tests check navigation, the initial checkbox state, isolation from the firmware plan and disabled controls during writes and Steam review.
+
+The release build was tested offline against four verified lower-image readbacks and disposable copies of both supported Steam readers. The previous device restore results below are from the earlier separate tests.
+
+## 0.3.0
 
 The hardware tests used 0.3.0-private.1. See [installation and restoration on both devices](round-trip.md). The public 0.3.0 rebuild retains the same transaction logic, device checks, patch data and expected hashes. The build label, replay display, packaging, tests and documentation changed. I ran the public build through offline tests with the saved images. I did not repeat a physical write with the rebuilt executable.
 

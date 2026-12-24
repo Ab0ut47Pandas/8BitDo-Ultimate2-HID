@@ -1,4 +1,6 @@
-# Ultimate 2 Lab 0.4.0-beta.1
+# Ultimate 2 Lab 0.4.0
+
+Start with the [setup checklist](../docs/checklist.md). Lab embeds this same file so the checklist also works offline. Checkmarks live in memory and never enable a flash command. See [the December live test](../docs/live-test.md) for the paired results.
 
 Read [the install and restore guide](../docs/install-restore.md) before opening the firmware screen. The separate 0.2.0 release remains read-only.
 
@@ -8,7 +10,7 @@ Open **Steam** or start `Ultimate2Lab.exe --steam` for a read-only compatibility
 
 ## Firmware
 
-Select **Firmware** or start `Ultimate2Lab.exe --firmware`. This prerelease can enter update mode, write two application sectors and restore a verified original. The [0.2.0 backup format](../docs/firmware-backups.md) still applies.
+Select **Firmware** or start `Ultimate2Lab.exe --firmware`. This release can enter update mode, write two application sectors and restore a verified original. The [0.2.0 backup format](../docs/firmware-backups.md) still applies.
 
 The build tests cover interface selection, request and response framing, unknown inputs, cancellation, invalid backups and navigation. For an additional offline test with your own four private 128 KiB readbacks, use `python lab/tests/check_backups.py --help`. This test compiles only the backup logic and an in-memory reader. It exercises successful identification, interrupted and mismatched reads, failed integrity checks, cancellation, repeated saves, and corruption of the saved image or manifest. No device or network access is needed.
 
@@ -40,7 +42,7 @@ python lab/build.py --test-only
 python lab/build.py
 ```
 
-The default build runs the public replay, backup and UI tests without opening hardware. The second command also creates a Windows ZIP and a SHA-256 file under `artifacts`. The package uses an explicit list of files.
+The default build runs the public replay, backup and UI tests without opening hardware. It also embeds the six sections from `docs/checklist.md` in the Windows executable. Keep each step on one line starting with `- [ ] `. The guide shows those items as clickable checkboxes. The second command also creates a Windows ZIP and a SHA-256 file under `artifacts`. The package uses an explicit list of files.
 
 To test the Steam file operations, run `python lab/build.py --test-only --steam-check CLIENT OCTOBER DECEMBER`. CLIENT is the Steam installation folder. OCTOBER and DECEMBER are local folders each containing `original/SDL3.dll` and `candidate/SDL3.dll` from the verified replays. The harness uses the client folder only for identification and copying steam.exe into its disposable fixture. The tests never start Steam or write to that installation. The test entry point is compiled separately. Normal builds use the embedded differences and require no Valve binaries.
 

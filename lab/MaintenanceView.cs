@@ -125,13 +125,13 @@ namespace Ultimate2Lab
                 if(rehearsal)
                 {
                     tested=true;
-                    FirmwareMessage("Restart verified. No flash writes. Review the "+(item.Restore?"restore":"installation")+" when ready.");
+                    FirmwareMessage("Restart verified. No flash writes. Next, click Review "+(item.Restore?"restore":"install")+".");
                 }
                 else
                 {
                     ClearPlan();
-                    FirmwareMessage(item.Current.Device.Label+(item.Restore?" restored to stock":" patch installed")+
-                        ". Verified 128 KiB after restart. Back up again to refresh the cards.");
+                    FirmwareMessage((item.Restore?"Stock restored. ":"Patch installed. ")+
+                        "Verified 128 KiB after restart. Tick the box and run Check and back up again.");
                 }
             }
             catch(Exception ex)

@@ -1,6 +1,6 @@
 # Steam reader patch · October research tools
 
-For the Windows app and both supported readers, see [Steam Input in 0.4.0-beta.1](steam-input.md). The scripts below target the original October file only.
+For the Windows app and both supported readers, see [Steam Input in 0.4.0](steam-input.md). The scripts below target the original October file only.
 
 The tested Windows x64 `SDL3.dll` reports version 3.5.0 and is 3,093,144 bytes. The SHA-256 is the build identifier used by the tools:
 

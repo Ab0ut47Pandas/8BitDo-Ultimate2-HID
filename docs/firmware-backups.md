@@ -1,6 +1,6 @@
 # Firmware backups in Ultimate 2 Lab 0.2.0
 
-This page covers 0.2.0 and its backup format. For the firmware writer in 0.3.0, see [install and restore](install-restore.md).
+This page covers 0.2.0 and its backup format. For the current firmware writer, see [install and restore](install-restore.md).
 
 In 0.2.0, **Firmware** identifies the tested stock and modified programs on the 8BitDo Ultimate 2 Wireless Controller for PC and its included receiver. It can read, save and verify local firmware backups. There are no commands to flash, restore, restart or enter the bootloader.
 

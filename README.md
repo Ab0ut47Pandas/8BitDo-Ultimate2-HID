@@ -1,32 +1,39 @@
-# Ultimate 2 Lab 0.4.0-beta.1
+# Ultimate 2 Lab 0.4.0
 
-Windows x64 tester for the **8BitDo Ultimate 2 Wireless Controller for PC** and its included 2.4 GHz receiver.
+Windows 10/11 x64 · .NET Framework 4.8 · 8BitDo Ultimate 2 Wireless Controller for PC and its included 2.4 GHz receiver
+
+**[Download the Windows ZIP](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/download/v0.4.0/Ultimate2Lab-0.4.0-win-x64.zip)** · [Step-by-step checklist](docs/checklist.md) · [Release notes and checksum](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.4.0) · [Live test results](docs/live-test.md) · [Build from source](lab/README.md)
+
+Extract the whole ZIP and open `Ultimate2Lab.exe`. Click **Checklist** on the dashboard. Tick off steps as you go. Close the checklist to use the controls. Lab remembers the checkmarks until you quit.
+
+| What you want | What to do |
+| --- | --- |
+| See the difference without connecting a controller | Choose **Stock vs. patched** or **Replay a capture**. |
+| Check your controller | Choose **Record 40 s**. The dashboard measures your controller's output. |
+| Use PL, PR, L4 and R4 in Steam | Stock firmware already does this. Unplug the cable, select 2.4G and hold **B** while pressing **Home** from fully off. Bind the buttons in Steam Input. |
+| Start in wireless HID with Home alone | [Controller](docs/checklist.md#controller) only. B + Home then starts XInput. |
+| Get finer stick input through Steam | Check [Steam compatibility](docs/steam-input.md) first. You need the [receiver change](docs/checklist.md#receiver) and a [supported Steam reader](docs/checklist.md#steam). The startup swap is optional. |
+| Go back to stock | [Restore](docs/checklist.md#restore) each part separately. |
 
 > [!WARNING]
-> **The optional Steam patch is experimental.** I tested installation and restore on copies of both supported files. The December reader (`11.36.18.21`) passed offline replay, but I haven’t tested it in a live game through Steam Input. Patching `SDL3.dll` invalidates Valve’s signature on that file. Steam may reject it or replace it during an update.
+> A failed firmware write can brick the controller or receiver. I tested one pair. Each device must match the tested 128 KiB image. A version number alone is insufficient. Keep your own stock backups. Restore worked on devices that still booted. Recovery after power loss during a write is untested.
 >
-> **If you only want independent paddles, skip the patch.** Stock wireless HID already exposes PL, PR, L4 and R4. The extra stick detail requires a modified receiver and a compatible reader.
+> The optional Steam patch is experimental. It invalidates Valve’s signature on `SDL3.dll`. Steam may reject or replace it. Check the Steam screen after updates. Lab never reapplies a patch automatically.
 
-[Download 0.4.0-beta.1 for Windows x64](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.4.0-beta.1) · [0.3.0 without the Steam patch](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.3.0) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Build from source](lab/README.md) · [Hardware results](docs/round-trip.md)
+## Why the checklist says to back up twice
 
-**You can try the comparison without a controller.** Extract the ZIP, open `Ultimate2Lab.exe` and select **Stock vs. patched**. Use **Replay a capture** to open `replays/receiver-hid.csv.gz` or **Record 40 s** to measure your own controller. These features leave firmware and Steam alone.
+1. **Check and back up** reads the selected device twice. Both reads must match. Save a second copy of the stock file.
+2. **Test restart** verifies the same image in normal mode, update mode and normal mode again. This step leaves the firmware unchanged.
+3. **Review install** shows the target and backup. Check both. The write starts when you confirm the phrase and click **Install patch**. Keep USB connected until verification finishes.
+4. **Check and back up** again saves the installed image and refreshes the card. If it says **Modified**, you are finished with that part. Only use **Review restore** to undo the change.
 
-> **Firmware writes can brick the controller or receiver.** I tested one pair. The app requires the exact 128 KiB images from that pair, so even a device with the same version can be refused. Restore worked on both devices while they still booted. Recovery after losing power or USB during a write is untested. Read the [install and restore guide](docs/install-restore.md) first.
+Complete all four steps for one device before switching cables. [Full checklist](docs/checklist.md) · [Firmware guide and failure handling](docs/install-restore.md) · [Steam installation and restore](docs/steam-input.md) · [Read-only 0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0)
 
-## What changed
+![The controller checklist in Ultimate 2 Lab](docs/screenshots/09-checklist.png)
 
-| Device | Stock | Optional change |
-| --- | --- | --- |
-| Receiver 1.06 | Four 8-bit stick axes in wireless HID | Keeps those axes and adds four 16-bit fields with the finer values the receiver already has. |
-| Controller 1.10 | Home starts XInput. B + Home starts wireless HID. | Home starts wireless HID. B + Home starts XInput. |
+## December 24 test
 
-The two changes work independently. PL, PR, L4 and R4 already register separately in stock wireless HID. The controller change affects startup only.
-
-## Steam Input in 0.4.0-beta.1
-
-Choose **Steam** on the dashboard to check the client build, DLL version and reader status. This check is read-only. The app enables changes only for exact matches of two tested Windows x64 readers. Unknown files stay untouched.
-
-Read the [Steam installation and restore guide](docs/steam-input.md) before changing anything. Exit Steam and all games first. A recognized patch can be reverted from the same screen.
+I applied the controller, receiver and Steam changes together using 0.4.0-beta.1. With Lab closed and no bridge running, the Steam-launched tester received **6,540 to 7,050 distinct values per stick axis** during a minute of movement. The standard HID fields in the same reports had 255 or 256. All four extra buttons reached their separate bindings. [Full results and checks](docs/live-test.md).
 
 ## Stick data
 
@@ -44,13 +51,13 @@ The stock receiver reduces four 16-bit source stick values to four 8-bit values 
 
 A receiver patch copies those source words into eight previously zero vendor bytes. It preserves the existing axes, buttons, triggers, descriptor, report length and device identity. A matching patch to Steam's local `SDL3.dll` reads the added words.
 
-The paired precision test confirmed fine stick values and four separately bound extra buttons through Steam Input, with the software bridge stopped and HidHide disabled. That October 24 experiment did not change the controller firmware. The optional startup patch below was tested separately.
+The October paired precision test confirmed fine stick values and four separately bound extra buttons through Steam Input, with the software bridge stopped and HidHide disabled. That October 24 experiment did not change the controller firmware. The optional startup patch below was tested separately.
 
 ```text
 controller 1.10 -> patched receiver 1.06 -> patched Steam reader -> Steam Input -> game
 ```
 
-The October test used the receiver patch and a matching Steam reader. The original reader tested then used only the 8-bit fields. Other Steam builds need separate verification. The tester reads the HID report directly and does not require any Steam changes.
+Lab's dashboard reads HID directly. Games can use the additional data only if their input path reads it. The receiver keeps the original fields for compatibility.
 
 ## Optional HID startup patch
 
@@ -79,7 +86,7 @@ These counts come from the two-minute stock recordings.
 
 The stock wireless HID capture averaged approximately 1,000 report arrivals per second. USB connection returned the controller to XInput. Wired native HID was not established using the tested mode selection.
 
-The 60-second capture used the modified receiver and Steam reader with stock controller firmware.
+The October 60-second capture used the modified receiver and Steam reader with stock controller firmware.
 
 | Axis | Legacy byte codes | Fine receiver codes | Steam output codes |
 | --- | ---: | ---: | ---: |
@@ -109,7 +116,7 @@ The firmware version strings are unchanged. Identify a patched build by its hash
 - [Receiver changes and boot protocol](docs/receiver.md)
 - [Controller startup selection patch](docs/controller-startup.md)
 - [Native HID report layout](docs/report-format.md)
-- [Steam reader patch and local installation](docs/steam-reader.md)
+- [Steam reader setup and supported builds](docs/steam-input.md) · [October research tools](docs/steam-reader.md)
 - [Test methods, results and limitations](docs/measurements.md)
 - [Restoration and recovery limits](docs/recovery.md)
 - [Firmware sources and references](docs/sources.md)

@@ -6,7 +6,7 @@
 
 ## Steam
 
-In 0.4.0-beta.1, exit Steam and all games. Use **Steam → Review restore → Restore stock reader**. Lab reconstructs the exact original only for a recognized patch. It cannot replace an unknown or newer file. See [Steam Input](steam-input.md).
+In 0.4.0, exit Steam and all games. Use **Steam → Review restore → Restore stock reader**. Lab reconstructs the exact original only for a recognized patch. It cannot replace an unknown or newer file. See [Steam Input](steam-input.md).
 
 ### Earlier October command-line tool
 
