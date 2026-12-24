@@ -43,9 +43,13 @@ for script in ('patch_controller_startup', 'controller_startup_fragment', 'patch
                'receiver_fragment', 'test_controller_startup'):
     files[f'offline/{script}.py'] = Path('tools') / (script + '.py')
 for f in ('docs/report-format.md', 'docs/wireless-stall.md', 'docs/sources.md', 'docs/stock-vs-patched.png',
-          'docs/recovery.md', 'evidence/firmware-sources.json', 'evidence/restore.json'):
+          'docs/recovery.md', 'docs/firmware-backups.md', 'docs/firmware.png',
+          'evidence/firmware-sources.json', 'evidence/restore.json'):
     files[f] = Path(f)
 archive = out.parent / (NAME + '.zip')
+if any(path.suffix.lower() not in {'.exe', '.txt', '.md', '.gz', '.py', '.png', '.json', ''}
+       or path.is_symlink() for path in files.values()):
+    raise ValueError("Unexpected release file")
 with zipfile.ZipFile(archive, 'w') as z:
     for name, file in sorted(files.items()):
         item = zipfile.ZipInfo(NAME + '/' + name)

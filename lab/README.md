@@ -1,6 +1,12 @@
 # Ultimate 2 Lab
 
-[Download the Windows x64 beta](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.2) or see the [test guide](START%20HERE.txt).
+[Download Windows x64 v0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) or see the [test guide](START%20HERE.txt).
+
+## Firmware
+
+Select **Firmware** or start `Ultimate2Lab.exe --firmware`. [Setup and file format](../docs/firmware-backups.md) cover both USB configurations, the 128 KiB backup and its limits. The app uses only the normal vendor version and bounded read requests. It cannot write firmware or enter boot mode.
+
+The build tests cover interface selection, request and response framing, unknown inputs, cancellation, invalid backups and navigation. For an additional offline test with your own four private 128 KiB readbacks, use `python lab/tests/check_backups.py --help`. This test compiles only the backup logic and an in-memory reader. It exercises successful identification, interrupted and mismatched reads, failed integrity checks, cancellation, repeated saves, and corruption of the saved image or manifest. No device or network access is needed.
 
 ## Stock vs. patched
 
@@ -38,7 +44,7 @@ The first command compiles and runs the replay checks. The second also writes an
 - The XInput option appears when Windows lists `2DC8:310B` and at least one active XInput slot. Windows does not establish a physical identity for each slot here. Choose the slot by moving the intended controller. XInput exposes signed 16-bit stick fields and cached state. Host sampling may miss transitions. Neither the sampling loop frequency nor its sample count is reported as a device polling rate.
 - Live rates count events in the trailing second. The summary divides adjacent changes by elapsed time between the first and last sample. HID read frequency uses one fewer interval than samples. A change in several axes at once counts once. The 40-second average includes periods with no requested motion. The summary also lists one-second buckets relative to Record. The final bucket of a partial run can cover less than one second.
 - Captures use Stopwatch timestamps. CSV times are microseconds relative to the start of recording. Y increases downward. In XInput the Y sign is inverted with integer arithmetic, so a value of +32768 is possible. The HID hat is the low nibble of byte 1. XInput uses -1 for the hat and stores D-pad directions in the button mask. HID button bits in the CSV are the little-endian integer from bytes 8–10.
-- No firmware version query, Steam library change, firmware write, network request or background service is needed. Closing the app ends the reader. A field width or count of observed codes cannot determine sensor resolution or input latency.
+- The input tester does not query firmware. Only the separate Firmware screen initiates a version and backup check. No Steam changes, firmware writes, network requests or background service are needed.
 
 ## Test record
 

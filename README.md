@@ -6,7 +6,9 @@ Precision tests: October 24, 2026. Startup-mode tests: October 29, 2026. Hardwar
 
 ## Windows tester
 
-[Download Ultimate 2 Lab v0.1.0-beta.2](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.2) · [Test guide](lab/START%20HERE.txt) · [Build and verification](lab/README.md)
+[Download Ultimate 2 Lab v0.2.0](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0) · [Test guide](lab/START%20HERE.txt) · [Build and verification](lab/README.md)
+
+**Firmware** checks the handheld and receiver separately. It recognizes the tested stock and modified programs, reads the first 128 KiB twice, and saves a verified local backup. Keep those files private. This build cannot flash or restore hardware. See [firmware backups](docs/firmware-backups.md) for connection steps and limits.
 
 Select **Stock vs. patched** to compare the same movement through the receiver's original and added stick fields. You can use this view with no controller connected.
 

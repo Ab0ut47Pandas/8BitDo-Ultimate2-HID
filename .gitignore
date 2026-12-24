@@ -17,3 +17,5 @@ measurement/error.txt
 *.exe
 *.pdb
 *.tmp
+*.u2backup
+*.u2backup.partial

@@ -1,4 +1,4 @@
-Ultimate 2 Lab   |   0.1.0-beta.2
+Ultimate 2 Lab   |   0.2.0
 Windows 10/11 x64   |   .NET Framework 4.8
 8BitDo Ultimate 2 Wireless Controller for PC and its 2.4 GHz receiver
 
@@ -6,7 +6,28 @@ Extract the entire ZIP and open Ultimate2Lab.exe. No installation, admin
 rights, Python or firmware change is needed to use the Windows tester.
 This is an unsigned community build. Source and checksums are on GitHub.
 
-https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.2
+https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.2.0
+
+Identify firmware and back it up
+--------------------------------
+
+Close the 8BitDo software. Choose Firmware and select one device at a time.
+
+Controller 1.10    Unplug the receiver and connect the controller by USB.
+Receiver 1.06      Leave only the receiver plugged in. Power off the pad.
+
+Confirm the setup and click Check and back up. The app reads the first
+128 KiB twice, checks the program and boot hashes and automatically saves
+a verified file. The cards show saved files. Run a fresh check to identify
+the connected hardware. Unknown builds stop the check.
+
+Use Open backups to find your files. Keep them private and store another
+copy somewhere safe. Verify backup file works offline. A modified backup
+contains modified code. Keep any earlier stock backups.
+
+The file covers the tested firmware sectors only. This version cannot
+flash or restore a device. Never load a .u2backup file into an updater.
+See docs/firmware-backups.md for details.
 
 Compare stock and patched input
 -------------------------------
@@ -62,9 +83,9 @@ accuracy, true ADC resolution, physical latency or Steam's in-game output.
 
 Standard HID uses the four original byte axes. Fine HID means the additional
 words passed a consistency check against all four bytes. Inconsistent values
-fall back to the byte axes. The app does not query a firmware version or
-identify installed patches by version number. The 8BitDo firmware versions
-stayed the same in the two experiments.
+fall back to the byte axes. Live testing does not query the firmware.
+Only the Firmware check requests a version and compares program hashes.
+The version numbers stayed the same in the two experiments.
 
 PL, PR, L4 and R4 show separate press counts in HID. XInput returns a cached
 state. Its USB arrival rate, sensor fields and independent extra controls

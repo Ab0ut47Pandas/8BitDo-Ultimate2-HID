@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly:System.Reflection.AssemblyTitle("Ultimate 2 Lab")]
-[assembly:System.Reflection.AssemblyVersion("0.1.0.2")]
+[assembly:System.Reflection.AssemblyVersion("0.2.0.0")]
 [assembly:System.Reflection.AssemblyInformationalVersion(Ultimate2Lab.Program.Version)]
 
 namespace Ultimate2Lab
@@ -48,17 +48,18 @@ namespace Ultimate2Lab
 
     static class Program
     {
-        public const string Version="0.1.0-beta.2";
+        public const string Version="0.2.0";
         [STAThread]
         static int Main(string[] args)
         {
             CultureInfo.DefaultThreadCurrentCulture=CultureInfo.InvariantCulture;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if(args.Length==0 || (args.Length==1 && args[0]=="--compare"))
+            if(args.Length==0 || (args.Length==1 && (args[0]=="--compare" || args[0]=="--firmware")))
             {
                 var dashboard=new Dashboard();
-                if(args.Length==1) dashboard.ShowComparison(true);
+                if(args.Length==1 && args[0]=="--compare") dashboard.ShowComparison(true);
+                if(args.Length==1 && args[0]=="--firmware") dashboard.ShowFirmware(true);
                 Application.Run(dashboard);
                 return 0;
             }

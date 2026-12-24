@@ -53,6 +53,7 @@ namespace Ultimate2Lab
             sources.SelectedIndexChanged+=(s,e)=>{ if(!populating) Connect(sources.SelectedItem as Source); };
             Controls.Add(sources);
             SetupComparison();
+            SetupFirmware();
             Setup(refresh,"Refresh",486,78,108,34,(s,e)=>Scan());
             Setup(replay,"Replay a capture",608,78,274,34,(s,e)=>{ if(demo) Scan(); else Replay(); });
             Setup(capture,"Record 40 s",26,574,186,44,(s,e)=>{ if(recording==null) Begin(); else Finish("stopped early"); },true);
@@ -62,12 +63,13 @@ namespace Ultimate2Lab
             });
             clock.Tick+=(s,e)=>TickView();
             FormClosing+=(s,e)=>{
+                if(backupCancel!=null) { e.Cancel=true; closeAfterBackup=true; backupCancel.Cancel(); return; }
                 if(saving) { e.Cancel=true; return; }
                 if(recording!=null) { Finish("window closed",true); }
                 Stop();
                 clock.Stop();
             };
-            Shown+=(s,e)=>{ if(!preview) { Scan(); clock.Start(); } };
+            Shown+=(s,e)=>{ if(!preview) { if(!firmwareView) Scan(); clock.Start(); } };
             ControlsState();
         }
         int U(float px) => (int)Math.Round(px*scale);
@@ -82,7 +84,8 @@ namespace Ultimate2Lab
         }
         void ControlsState()
         {
-            compare.Enabled=recording==null;
+            firmware.Enabled=recording==null && !saving && backupCancel==null;
+            compare.Enabled=recording==null && !firmwareView;
             sources.Enabled=recording==null && (device!=null || sources.Items.Count>1);
             replay.Text=demo?"Return to live input":"Replay a capture";
             refresh.Enabled=replay.Enabled=recording==null;
@@ -205,6 +208,7 @@ namespace Ultimate2Lab
         }
         void TickView()
         {
+            if(firmwareView) { CheckConnection(); return; }
             long now=Now;
             string err;
             lock(gate) err=error;

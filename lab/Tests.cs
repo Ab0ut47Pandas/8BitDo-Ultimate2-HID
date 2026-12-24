@@ -63,6 +63,19 @@ namespace Ultimate2Lab
             live.Add(new Frame {Time=Now,Axes=new[]{0,0,0,0}});
             compare.PerformClick();
             Render("compare-xinput");
+            backupDirectory=Path.Combine(folder,"empty-"+Guid.NewGuid().ToString("N"));
+            firmware.PerformClick();
+            if(!firmwareView || comparing || compare.Visible || doBackup.Enabled)
+                throw new Exception("Firmware view gating");
+            confirmCable.Checked=true;
+            Render("firmware");
+            if(!doBackup.Enabled) throw new Exception("Backup setup confirmation");
+            pick[1].PerformClick();
+            if(selected!=1 || doBackup.Enabled) throw new Exception("Reconfirm changed target");
+            Render("firmware-receiver");
+            firmware.PerformClick();
+            if(firmwareView || !comparing || !compare.Visible || doBackup.Visible)
+                throw new Exception("Firmware return navigation");
             Stop();
         }
         protected override bool ShowWithoutActivation => preview;
@@ -105,6 +118,7 @@ namespace Ultimate2Lab
                 Check(s.Invalid==0 && s.Switches==0,"Bad extension");
                 return s;
             }
+            FirmwareTests.Run(log);
             var stock=Read("wireless-hid/windows-hid");
             var a=Count(stock);
             Check(a.N==119982 && a.Fine==0 && a.Stick==20244 && a.Counts=="255 / 256 / 255 / 256","Stock");

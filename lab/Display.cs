@@ -84,6 +84,7 @@ namespace Ultimate2Lab
             Color accent=demo || stale || err!=""?Amber:Mint;
             Write(g,"Ultimate 2 Lab",26,14,238,45,30,TextColor,true);
             Write(g,Program.Version,266,23,125,34,15,Muted);
+            if(firmwareView) { DrawFirmware(g); return; }
             if(comparing)
             {
                 DrawComparison(g,active && err=="",f,codes,elapsed>=1?reads:-1,demo);

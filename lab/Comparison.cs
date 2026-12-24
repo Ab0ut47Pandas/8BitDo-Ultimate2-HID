@@ -21,7 +21,7 @@ namespace Ultimate2Lab
 
         void SetupComparison()
         {
-            Setup(compare,"Stock vs. patched",480,21,232,36,(s,e)=>ShowComparison(!comparing));
+            Setup(compare,"Stock vs. patched",390,21,180,36,(s,e)=>ShowComparison(!comparing));
             compare.ForeColor=Mint;
             for(int i=0;i<axes.Length;i++)
             {
@@ -71,6 +71,7 @@ namespace Ultimate2Lab
         }
         protected override bool ProcessCmdKey(ref Message msg,Keys keys)
         {
+            if(firmwareView && keys==Keys.Escape && backupCancel==null) { ShowFirmware(false); return true; }
             if(comparing && keys==Keys.Escape) { ShowComparison(false); return true; }
             return base.ProcessCmdKey(ref msg,keys);
         }

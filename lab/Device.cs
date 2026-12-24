@@ -10,7 +10,7 @@ using Microsoft.Win32.SafeHandles;
 namespace Ultimate2Lab
 {
     // Discovery uses only the two tested PC identities. Device paths stay in memory.
-    sealed class Source
+    sealed partial class Source
     {
         public string Path;
         public int Slot = -1;
@@ -57,10 +57,9 @@ namespace Ultimate2Lab
             }
         }
 
-        public static List<Source> Scan(out string hint)
+        static List<string> Interfaces(bool strict)
         {
-            var sources=new List<Source>();
-            bool xinput=false, idle=false, unknown=false;
+            var paths=new List<string>();
             HidD_GetHidGuid(out var guid);
             var set=SetupDiGetClassDevsW(ref guid,null,IntPtr.Zero,0x12);
             if (set==new IntPtr(-1)) throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -69,28 +68,51 @@ namespace Ultimate2Lab
                 for (uint n=0; ; n++)
                 {
                     var iface=new Interface { Size=Marshal.SizeOf(typeof(Interface)) };
-                    if (!SetupDiEnumDeviceInterfaces(set,IntPtr.Zero,ref guid,n,ref iface)) break;
+                    if (!SetupDiEnumDeviceInterfaces(set,IntPtr.Zero,ref guid,n,ref iface))
+                    {
+                        int code=Marshal.GetLastWin32Error();
+                        if(strict && code!=259) throw new Win32Exception(code);
+                        break;
+                    }
                     SetupDiGetDeviceInterfaceDetailW(set,ref iface,IntPtr.Zero,0,out var len,IntPtr.Zero);
-                    if (len<8 || len>65536) continue;
+                    if (len<8 || len>65536)
+                    {
+                        if(strict) throw new IOException("USB device list changed. Refresh and retry.");
+                        continue;
+                    }
                     var mem=Marshal.AllocHGlobal((int)len);
                     try
                     {
                         Marshal.WriteInt32(mem,IntPtr.Size==8 ? 8 : 6);
-                        if (!SetupDiGetDeviceInterfaceDetailW(set,ref iface,mem,len,out _,IntPtr.Zero)) continue;
-                        var path=Marshal.PtrToStringUni(mem+4);
-                        string key=path.ToLowerInvariant();
-                        if (key.Contains("vid_2dc8&pid_6013")) idle=true;
-                        if (key.Contains("vid_2dc8&pid_310b")) xinput=true;
-                        if (key.Contains("vid_2dc8&pid_6012"))
+                        if (!SetupDiGetDeviceInterfaceDetailW(set,ref iface,mem,len,out _,IntPtr.Zero))
                         {
-                            if (IsGamepad(path)) sources.Add(new Source {Path=path});
-                            else unknown=true;
+                            if(strict) throw new IOException("Cannot enumerate every interface. Please refresh.");
+                            continue;
                         }
+                        paths.Add(Marshal.PtrToStringUni(mem+4));
                     }
                     finally { Marshal.FreeHGlobal(mem); }
                 }
             }
             finally { SetupDiDestroyDeviceInfoList(set); }
+            return paths;
+        }
+
+        public static List<Source> Scan(out string hint)
+        {
+            var sources=new List<Source>();
+            bool xinput=false, idle=false, unknown=false;
+            foreach(string path in Interfaces(false))
+            {
+                string key=path.ToLowerInvariant();
+                if (key.Contains("vid_2dc8&pid_6013")) idle=true;
+                if (key.Contains("vid_2dc8&pid_310b")) xinput=true;
+                if (key.Contains("vid_2dc8&pid_6012"))
+                {
+                    if (IsGamepad(path)) sources.Add(new Source {Path=path});
+                    else unknown=true;
+                }
+            }
             if (sources.Count>1)
             {
                 hint="Multiple Ultimate 2 receivers found. Connect one at a time.";
