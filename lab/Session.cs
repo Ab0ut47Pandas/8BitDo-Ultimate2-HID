@@ -74,6 +74,23 @@ namespace Ultimate2Lab
             b.AppendLine("Changes depend on motion. Distinct values do not measure sensor bits, latency or Steam output.");
             b.AppendLine("HID axes use signed fine values when validated, otherwise original bytes. Positive Y points down.");
             b.AppendLine("Firmware versions and device serials were not queried.");
+            if(Device.Hid)
+            {
+                b.AppendLine();
+                b.AppendLine("Wireless HID comparison | distinct values by axis");
+                b.AppendLine("Your capture uses all standard fields. Fine counts require a valid extension throughout.");
+                b.AppendLine("The reference uses both fields from the same 60-second run on one receiver.");
+                b.AppendLine("Axis    Your 8-bit    Your fine    Ref 8-bit    Ref fine    Ref Steam*");
+                for(int i=0;i<4;i++)
+                {
+                    string fine=s.Fine==s.N?s.Codes[i].Count.ToString("N0"):"--";
+                    b.AppendLine($"{Frame.Names[i],-4} {s.Bytes[i].Count,12:N0} {fine,12} {Reference.Standard[i],12:N0} {Reference.Fine[i],11:N0} {Reference.Steam[i],13:N0}");
+                }
+                b.AppendLine("* Steam output was measured separately with a modified Steam reader during the reference run.");
+                b.AppendLine($"Reference reads/s, stock and patched receiver runs   {Reference.StockRate:N3} / {Reference.FineRate:N3}");
+                b.AppendLine("The reference is an example. Movement and observation time affect counts. No gain is guaranteed.");
+                b.AppendLine("The handheld startup change only swaps Home and B + Home.");
+            }
             return b.ToString();
         }
         public string Save(string dir, string outcome, long end)

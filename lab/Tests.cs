@@ -11,6 +11,60 @@ namespace Ultimate2Lab
     sealed partial class Dashboard
     {
         bool preview;
+        public void ComparePreview(string folder,List<Frame> stock,List<Frame> fine)
+        {
+            preview=true;
+            StartPosition=System.Windows.Forms.FormStartPosition.Manual;
+            Location=new Point(-25000,-25000);
+            Show();
+            void Render(string name)
+            {
+                using(var bitmap=new Bitmap(ClientSize.Width,ClientSize.Height))
+                using(var g=Graphics.FromImage(bitmap))
+                {
+                    g.Clear(BackColor);
+                    using(var e=new System.Windows.Forms.PaintEventArgs(g,ClientRectangle)) OnPaint(e);
+                    foreach(System.Windows.Forms.Control control in Controls)
+                        if(control.Visible)
+                            using(var c=new Bitmap(control.Width,control.Height))
+                            {
+                                control.DrawToBitmap(c,control.ClientRectangle);
+                                g.DrawImageUnscaled(c,control.Location);
+                            }
+                    bitmap.Save(Path.Combine(folder,name+".png"),System.Drawing.Imaging.ImageFormat.Png);
+                }
+            }
+            compare.PerformClick();
+            if(!comparing || capture.Visible || !axes.All(b=>b.Visible))
+                throw new Exception("Comparison not accessible without a controller");
+            Render("compare");
+            device=new Source();
+            demo=true;
+            live.Add(fine[0]);
+            Render("compare-replay");
+            demo=false;
+            live=new Live();
+            long end=Now;
+            long origin=stock.Last().Time;
+            start=end-origin;
+            foreach(var f in stock) live.Add(Frame.FromHid(f.Time+start,f.Raw));
+            for(int i=0;i<4;i++)
+            {
+                axes[i].PerformClick();
+                if(axis!=i) throw new Exception("Axis selector");
+                Render("compare-"+Frame.Names[i]);
+            }
+            cursor=50; Render("compare-hover");
+            compare.PerformClick();
+            if(comparing || !capture.Visible || axes.Any(b=>b.Visible) || live.Total.N!=stock.Count)
+                throw new Exception("Returning from comparison changed the live session");
+            device=new Source { Slot=0 };
+            live=new Live();
+            live.Add(new Frame {Time=Now,Axes=new[]{0,0,0,0}});
+            compare.PerformClick();
+            Render("compare-xinput");
+            Stop();
+        }
         protected override bool ShowWithoutActivation => preview;
         public void Preview(string file, List<Frame> frames, bool guided)
         {
@@ -51,9 +105,27 @@ namespace Ultimate2Lab
                 Check(s.Invalid==0 && s.Switches==0,"Bad extension");
                 return s;
             }
-            var a=Count(Read("wireless-hid/windows-hid"));
+            var stock=Read("wireless-hid/windows-hid");
+            var a=Count(stock);
             Check(a.N==119982 && a.Fine==0 && a.Stick==20244 && a.Counts=="255 / 256 / 255 / 256","Stock");
-            var b=Count(Read("direct-steam/windows-hid"));
+            var paired=Read("direct-steam/windows-hid");
+            var b=Count(paired);
+            Check(Reference.Reports==b.N && Reference.Fine.SequenceEqual(b.Codes.Select(c=>c.Count)) &&
+                Reference.Standard.SequenceEqual(b.Bytes.Select(c=>c.Count)) &&
+                Reference.Standard.SequenceEqual(a.Codes.Select(c=>c.Count)) &&
+                Reference.Steam.SequenceEqual(new[]{6554,6469,6910,7120}),"Comparison totals");
+            Check(Math.Abs(Reference.StockRate-a.Rate(a.N-1))<.001 &&
+                Math.Abs(Reference.FineRate-b.Rate(b.N-1))<.001,"Report rates");
+            for(int i=0;i<4;i++)
+            {
+                int offset=new[]{30346,16594,14732,34074}[i];
+                var rows=paired.Skip(offset).Take(100).ToArray();
+                Check(Reference.Bytes[i].SequenceEqual(rows.Select(f=>(int)f.Raw[2+i])) &&
+                    Reference.Signed[i].SequenceEqual(rows.Select(f=>f.Axes[i])) &&
+                    Reference.Ticks[i].Select((t,k)=>Math.Abs(t/1e7-Stats.Seconds(rows[k].Time-rows[0].Time))<.00001).All(ok=>ok),
+                    "Trace match "+Frame.Names[i]);
+            }
+            using(var form=new Dashboard()) form.ComparePreview(output,stock,paired);
             Check(b.N==59969 && b.Fine==b.N && b.Press.All(n=>n==2) &&
                 b.Counts=="10658 / 10656 / 11506 / 11736","Fine");
             var damaged=(byte[])b.Last.Raw.Clone();
@@ -84,12 +156,17 @@ namespace Ultimate2Lab
                 Check(csv.ReadToEnd().Count(x=>x=='\n')==14286,"Sample count");
                 var s=summary.ReadToEnd();
                 Check(s.Contains("disconnected") && s.Contains("Stick changes  13 "),"Summary");
+                Check(s.Contains("Ref Steam*") && s.Contains("10,656") && s.Contains("6,469"),"Reference export");
             }
+            var standard=new Session(a.First.Time,new Source());
+            standard.Samples.Add(a.First);
+            Check(standard.Describe("test",a.First.Time).Contains("--"),"No projected personal gains on stock");
             var x=new Session(0,new Source{Slot=0});
             x.Samples.Add(new Frame{Time=0,Axes=new[]{-32768,0,32767,0}});
             x.Samples.Add(new Frame{Time=100,Axes=new[]{0,0,32767,0}});
             var txt=x.Describe("test",100);
-            Check(txt.Contains("USB report rate unavailable") && !txt.Contains("Arrivals/s") && txt.Contains("Stick changes  1 "),"XInput");
+            Check(txt.Contains("USB report rate unavailable") && !txt.Contains("Arrivals/s") &&
+                !txt.Contains("Ref Steam*") && txt.Contains("Stick changes  1 "),"XInput");
             using(var form=new Dashboard()) form.Preview(Path.Combine(output,"live.png"),moving,true);
             using(var form=new Dashboard()) form.Preview(Path.Combine(output,"stall.png"),stalled,false);
         }

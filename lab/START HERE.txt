@@ -1,4 +1,4 @@
-Ultimate 2 Lab   |   0.1.0-beta.1
+Ultimate 2 Lab   |   0.1.0-beta.2
 Windows 10/11 x64   |   .NET Framework 4.8
 8BitDo Ultimate 2 Wireless Controller for PC and its 2.4 GHz receiver
 
@@ -6,7 +6,22 @@ Extract the entire ZIP and open Ultimate2Lab.exe. No installation, admin
 rights, Python or firmware change is needed to use the Windows tester.
 This is an unsigned community build. Source and checksums are on GitHub.
 
-https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.1
+https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.2
+
+Compare stock and patched input
+-------------------------------
+
+Click Stock vs. patched. Select an axis and hover over the plots. Both
+sides use the same 100 recorded reports. The stock fields show the original
+8-bit values. The fine fields show what the modified receiver preserved.
+The bars and multiplier use the full 60-second recording. Steam used a
+modified reader in that test. The controller patch changes startup only.
+
+The comparison works offline with no controller. Your live reading, if
+available, appears below the reference. Press Esc to return. Recording
+disables the comparison until the test ends. HID summaries also include
+the reference counts. A missing fine count means the capture did not have
+valid fine values throughout. The app makes no prediction about your unit.
 
 Run a test
 ----------

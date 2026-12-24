@@ -1,6 +1,25 @@
 # Ultimate 2 Lab
 
-[Download the Windows x64 beta](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.1) or see the [test guide](START%20HERE.txt).
+[Download the Windows x64 beta](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.2) or see the [test guide](START%20HERE.txt).
+
+## Stock vs. patched
+
+Select **Stock vs. patched** or start `Ultimate2Lab.exe --compare`. Pick LX, LY, RX or RY. Hover over either plot to read both fields at the same report. Esc returns to the dashboard. A connected controller keeps reporting while the chart is open. The chart uses a recorded example. Your own count and rate appear below it. The comparison is available between recordings.
+
+![Matched reports from a left-stick sweep](../docs/stock-vs-patched.png)
+
+At build time [reference.py](reference.py) reads the [paired HID and Steam files](../evidence/direct-steam/) and the [stock capture](../evidence/wireless-hid/). It embeds four 100-report excerpts and full-run statistics in the executable. The plots use the same movement, timestamps and vertical scale within each pair. Each step holds one value until the next report. The standard byte is drawn at the center of its 256-unit bin. X is oriented like the dashboard. Hover labels retain the actual byte and signed fine values.
+
+| Axis | First data row, zero-based | Standard / fine values in excerpt | Standard / fine values in 60 s | Modified Steam output in 60 s |
+| --- | ---: | ---: | ---: | ---: |
+| LX | 30,346 | 5 / 61 | 255 / 10,658 | 6,554 |
+| LY | 16,594 | 5 / 74 | 256 / 10,656 | 6,469 |
+| RX | 14,732 | 7 / 84 | 255 / 11,506 | 6,910 |
+| RY | 34,074 | 7 / 36 | 256 / 11,736 | 7,120 |
+
+We chose short sweeps that make the difference visible. The bars and ratio use the full minute of 59,969 paired reports, including idle periods. Each ratio divides distinct fine codes by distinct standard codes on the selected axis. The original fields were preserved on the patched receiver. Their full-run counts also matched a separate 120-second stock test. The Steam bar uses game-facing XInput reads from the same minute with the modified reader. The app cannot predict a user's results or infer accuracy, latency or support in other Steam builds.
+
+HID exports include a separate table with the recorded and reference counts. A dash means the capture lacked a continuous, validated fine stream. The app never synthesizes missing fine values from standard input.
 
 ## Build
 
@@ -11,7 +30,7 @@ python lab/build.py --test-only
 python lab/build.py
 ```
 
-The first command compiles and runs the replay checks. The second also writes an allowlisted ZIP and SHA-256 file in `artifacts`. The executable is unsigned. The tests create two off-screen preview images and a simulated partial export under the build's test directory.
+The first command compiles and runs the replay checks. The second also writes an allowlisted ZIP and SHA-256 file in `artifacts`. The executable is unsigned. The tests create off-screen previews and a simulated partial export under the build's test directory. They check the embedded samples against the raw captures and switch between the dashboard and comparison without opening a device.
 
 ## Input and timing
 

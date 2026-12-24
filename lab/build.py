@@ -7,6 +7,8 @@ import subprocess
 import sys
 import zipfile
 
+from reference import build_reference
+
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 VERSION = re.search(r'const string Version="(.*?)"', Path('lab/Program.cs').read_text(encoding='utf-8'))[1]
@@ -14,6 +16,8 @@ NAME = f'Ultimate2Lab-{VERSION}-win-x64'
 out = Path('artifacts') / NAME
 out.mkdir(parents=True, exist_ok=True)
 exe = out / 'Ultimate2Lab.exe'
+reference = out / 'Reference.g.cs'
+build_reference(reference)
 sdk = subprocess.check_output(['dotnet', '--list-sdks'], text=True).splitlines()[-1]
 version, where = sdk.split(' [')
 compiler = Path(where.rstrip(']')) / version / 'Roslyn/bincore/csc.dll'
@@ -23,7 +27,7 @@ subprocess.run(['dotnet', compiler, '/nologo', '/noconfig', '/nostdlib+', '/opti
                 '/langversion:latest', '/deterministic+', '/codepage:65001', '/platform:x64', '/target:winexe',
                 '/win32manifest:lab/app.manifest', '/out:' + str(exe),
                 *['/reference:' + str(fw / (ref + '.dll')) for ref in refs.split()],
-                *sorted(Path('lab').glob('*.cs'))], check=True)
+                reference, *sorted(Path('lab').glob('*.cs'))], check=True)
 tests = out / 'test'
 result = subprocess.run([exe, '--test', 'evidence', tests], timeout=45)
 print((tests / 'test.txt').read_text(encoding='utf-8-sig'))
@@ -38,7 +42,7 @@ for stem in ('stall', 'moving', 'idle'):
 for script in ('patch_controller_startup', 'controller_startup_fragment', 'patch_receiver',
                'receiver_fragment', 'test_controller_startup'):
     files[f'offline/{script}.py'] = Path('tools') / (script + '.py')
-for f in ('docs/report-format.md', 'docs/wireless-stall.md', 'docs/sources.md',
+for f in ('docs/report-format.md', 'docs/wireless-stall.md', 'docs/sources.md', 'docs/stock-vs-patched.png',
           'docs/recovery.md', 'evidence/firmware-sources.json', 'evidence/restore.json'):
     files[f] = Path(f)
 archive = out.parent / (NAME + '.zip')

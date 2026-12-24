@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly:System.Reflection.AssemblyTitle("Ultimate 2 Lab")]
-[assembly:System.Reflection.AssemblyVersion("0.1.0.1")]
+[assembly:System.Reflection.AssemblyVersion("0.1.0.2")]
 [assembly:System.Reflection.AssemblyInformationalVersion(Ultimate2Lab.Program.Version)]
 
 namespace Ultimate2Lab
@@ -48,14 +48,20 @@ namespace Ultimate2Lab
 
     static class Program
     {
-        public const string Version="0.1.0-beta.1";
+        public const string Version="0.1.0-beta.2";
         [STAThread]
         static int Main(string[] args)
         {
             CultureInfo.DefaultThreadCurrentCulture=CultureInfo.InvariantCulture;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if(args.Length==0) { Application.Run(new Dashboard()); return 0; }
+            if(args.Length==0 || (args.Length==1 && args[0]=="--compare"))
+            {
+                var dashboard=new Dashboard();
+                if(args.Length==1) dashboard.ShowComparison(true);
+                Application.Run(dashboard);
+                return 0;
+            }
             if(args.Length!=3 || (args[0]!="--test" && args[0]!="--probe")) return 2;
             string output=Directory.CreateDirectory(args[2]).FullName;
             using(var log=new StreamWriter(Path.Combine(output,"test.txt")))

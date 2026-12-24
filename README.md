@@ -6,7 +6,13 @@ Precision tests: October 24, 2026. Startup-mode tests: October 29, 2026. Hardwar
 
 ## Windows tester
 
-[Download Ultimate 2 Lab v0.1.0-beta.1](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.1) · [Test guide](lab/START%20HERE.txt) · [Build and verification](lab/README.md)
+[Download Ultimate 2 Lab v0.1.0-beta.2](https://github.com/Ab0ut47Pandas/8BitDo-Ultimate2-HID/releases/tag/v0.1.0-beta.2) · [Test guide](lab/START%20HERE.txt) · [Build and verification](lab/README.md)
+
+Select **Stock vs. patched** to compare the same movement through the receiver's original and added stick fields. You can use this view with no controller connected.
+
+![One left-stick sweep with 5 standard values and 74 fine values across the same 100 reports](docs/stock-vs-patched.png)
+
+In this 99 ms excerpt, the left stick moved through five standard Y values. The receiver patch preserved 74 values over the same interval. Across the full minute we saw 256 standard values, 10,656 fine values and 6,469 values at the output of the modified Steam reader. Both stock and patched firmware delivered about 1,000 reports/s. These counts depend on the motion and time recorded. The separate handheld startup patch changes the shortcuts only.
 
 Extract the ZIP and run `Ultimate2Lab.exe` on Windows x64. It reads stock or modified input without changing firmware, drivers or Steam. Select **Record 40 s** to save a summary and a timestamped CSV. You can also replay the three wireless captures included in the ZIP.
 

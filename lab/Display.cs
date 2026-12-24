@@ -84,7 +84,11 @@ namespace Ultimate2Lab
             Color accent=demo || stale || err!=""?Amber:Mint;
             Write(g,"Ultimate 2 Lab",26,14,238,45,30,TextColor,true);
             Write(g,Program.Version,266,23,125,34,15,Muted);
-            Write(g,"8BitDo Ultimate 2 Wireless for PC",403,24,321,32,16,Muted);
+            if(comparing)
+            {
+                DrawComparison(g,active && err=="",f,codes,elapsed>=1?reads:-1,demo);
+                return;
+            }
             Box(g,730,23,152,32,Card);
             Write(g,state,730,23,152,32,14,accent,true,true);
             bool ready=f!=null && elapsed>=1;
